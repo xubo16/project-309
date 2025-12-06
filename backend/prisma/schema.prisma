@@ -1,0 +1,138 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum RoleType {
+  regular
+  cashier
+  manager
+  superuser
+}
+
+enum TransactionType {
+  purchase
+  redemption
+  adjustment
+  event
+  transfer
+}
+
+enum PromotionType {
+  automatic
+  onetime
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  utorid           String    @unique
+  name             String
+  email            String    @unique
+  password         String
+  birthday         String?
+  role             RoleType  @default(regular)
+  points           Int       @default(0)
+  verified         Boolean   @default(false)
+  suspicious       Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  lastLogin        DateTime?
+  avatarUrl        String?
+  resetToken       String?
+  resetTokenExpiry DateTime?
+
+  transactions        Transaction[]    @relation("UserTransactions")
+  organizedEvents     EventOrganizer[]
+  attendedEvents      EventGuest[]
+  usedPromotions      UserPromotion[]
+}
+
+model Transaction {
+  id           Int             @id @default(autoincrement())
+  userId       Int
+  type         TransactionType
+  amount       Int // Points gained or lost
+  spent        Float? // Dollar amount (purchase)
+  earned       Int? // Points earned (purchase)
+  redeemed     Int? // Points redeemed (redemption)
+  relatedId    Int? // Related transaction/user/event ID
+  promotionIds String          @default("[]") // JSON array of promotion IDs
+  suspicious   Boolean         @default(false)
+  processed    Boolean         @default(false)
+  processedBy  String? // utorid of cashier who processed
+  remark       String          @default("")
+  createdAt    DateTime        @default(now())
+  createdBy    String // utorid of creator
+
+  user    User @relation("UserTransactions", fields: [userId], references: [id])
+}
+
+model Event {
+  id              Int      @id @default(autoincrement())
+  name            String
+  description     String
+  location        String
+  startTime       DateTime
+  endTime         DateTime
+  capacity        Int?
+  pointsAllocated Int
+  pointsRemain    Int
+  pointsAwarded   Int      @default(0)
+  published       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  organizers EventOrganizer[]
+  guests     EventGuest[]
+}
+
+model EventOrganizer {
+  id      Int @id @default(autoincrement())
+  eventId Int
+  userId  Int
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+}
+
+model EventGuest {
+  id      Int @id @default(autoincrement())
+  eventId Int
+  userId  Int
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+}
+
+model Promotion {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String
+  type        PromotionType
+  startTime   DateTime
+  endTime     DateTime
+  minSpending Float?
+  rate        Float?
+  points      Int?
+  createdAt   DateTime      @default(now())
+
+  users UserPromotion[]
+}
+
+model UserPromotion {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  promotionId Int
+  usedAt      DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+  promotion Promotion @relation(fields: [promotionId], references: [id])
+
+  @@unique([userId, promotionId])
+}
