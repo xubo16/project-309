@@ -11,7 +11,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "start": "npx serve dist -s -p $PORT"
+    "start": "npx serve dist -s"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
