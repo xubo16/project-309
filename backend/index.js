@@ -5,25 +5,11 @@
 require('dotenv').config();
 
 const port = (() => {
-    // ===== DEBUG: Show all relevant information =====
-    console.log('========================================');
-    console.log('[DEBUG] Port Detection Debug Info:');
-    console.log('========================================');
-    console.log(`[DEBUG] process.env.PORT = ${process.env.PORT || '(not set)'}`);
-    console.log(`[DEBUG] process.argv = [${process.argv.join(', ')}]`);
-    console.log(`[DEBUG] process.argv.length = ${process.argv.length}`);
-    console.log('========================================');
-
     // Railway automatically sets PORT environment variable
     // Check this FIRST - Railway will provide a random port like 6432, 5432, etc.
     if (process.env.PORT) {
         const portNum = parseInt(process.env.PORT, 10);
-        if (isNaN(portNum)) {
-            console.error(`[PORT] ERROR: process.env.PORT is not a valid number: "${process.env.PORT}"`);
-            process.exit(1);
-        }
-        console.log(`[PORT] ✅ Using Railway provided PORT: ${portNum}`);
-        console.log(`[PORT] ✅ This is the correct way - Railway will check this port for health checks`);
+        console.log(`[PORT] Railway provided PORT: ${portNum}`);
         return portNum;
     }
 
@@ -32,24 +18,16 @@ const port = (() => {
     if (args.length >= 3) {
         const num = parseInt(args[2], 10);
         if (!isNaN(num)) {
-            console.log(`[PORT] ⚠️  WARNING: No PORT environment variable found!`);
-            console.log(`[PORT] ⚠️  Using command line argument as fallback: ${num}`);
-            console.log(`[PORT] ⚠️  This should NOT happen in Railway - Railway should set PORT automatically`);
+            console.log(`[PORT] Using command line argument: ${num}`);
             return num;
         }
     }
 
     // No PORT found - this should not happen in Railway
-    console.error('========================================');
-    console.error('[PORT] ❌ ERROR: No PORT found!');
-    console.error('[PORT] ❌ Railway should automatically set PORT environment variable');
-    console.error('[PORT] ❌ Check Railway service settings -> Variables');
-    console.error('========================================');
+    console.error('[PORT] ERROR: No PORT environment variable found!');
+    console.error('[PORT] Railway should automatically set PORT. Check Railway settings.');
     process.exit(1);
 })();
-
-console.log(`[FINAL] Selected port: ${port}`);
-console.log(`[FINAL] Type: ${typeof port}`);
 const express = require("express");
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcrypt');
@@ -3206,21 +3184,11 @@ app.use((req, res) => {
     res.status(405).json({ error: 'Method Not Allowed' });
 });
 
-console.log('========================================');
-console.log('[SERVER] Starting server...');
-console.log(`[SERVER] Port: ${port}`);
-console.log(`[SERVER] Host: 0.0.0.0 (all interfaces)`);
-console.log(`[SERVER] Full address: 0.0.0.0:${port}`);
-console.log('========================================');
-
 const server = app.listen(port, '0.0.0.0', () => {
-    console.log('========================================');
-    console.log('[SERVER] ✅ Server started successfully!');
-    console.log(`[SERVER] ✅ Listening on 0.0.0.0:${port}`);
-    console.log(`[SERVER] ✅ Railway can access this port for health checks`);
-    console.log(`[SERVER] ✅ JWT_SECRET loaded: ${JWT_SECRET ? 'YES' : 'NO'}`);
-    console.log(`[SERVER] ✅ Ready to accept connections`);
-    console.log('========================================');
+    console.log(`[SERVER] Starting server on port ${port}`);
+    console.log(`[SERVER] Listening on 0.0.0.0:${port} (Railway accessible)`);
+    console.log(`[SERVER] JWT_SECRET loaded: ${JWT_SECRET ? 'YES' : 'NO'}`);
+    console.log(`[SERVER] Ready to accept connections`);
 });
 
 server.on('error', (err) => {
