@@ -2,10 +2,10 @@
     "$schema": "https://railway.app/railway.schema.json",
     "build": {
         "builder": "NIXPACKS",
-        "buildCommand": "npm install && npx prisma generate && npx prisma migrate deploy && npx prisma db seed"
+        "buildCommand": "npm install && npx prisma generate"
     },
     "deploy": {
-        "startCommand": "node index.js",
+        "startCommand": "bash start.sh",
         "restartPolicyType": "ON_FAILURE",
         "restartPolicyMaxRetries": 10
     }
