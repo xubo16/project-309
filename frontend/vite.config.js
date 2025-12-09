@@ -9,6 +9,7 @@ export default defineConfig({
     port: process.env.PORT || 4173,
     strictPort: true,
     allowedHosts: [
+      'efficient-comfort-production.up.railway.app',
       '.railway.app',
       '.up.railway.app',
     ],
