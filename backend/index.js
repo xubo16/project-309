@@ -44,10 +44,18 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
 // Middleware
-app.use(cors());
+app.use(cors({
+    origin: true, // Allow all origins
+    credentials: true
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static('uploads'));
+
+// Health check endpoint
+app.get('/', (req, res) => {
+    res.json({ message: 'CSSU Loyalty Program API', status: 'ok' });
+});
 
 // Create uploads directory if it doesn't exist
 if (!fs.existsSync('uploads')) {
