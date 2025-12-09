@@ -2,6 +2,11 @@
 'use strict';
 
 const port = (() => {
+    // Railway provides PORT environment variable
+    if (process.env.PORT) {
+        return parseInt(process.env.PORT, 10);
+    }
+
     const args = process.argv;
 
     if (args.length !== 3) {
