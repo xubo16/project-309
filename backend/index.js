@@ -1,29 +1,33 @@
 #!/usr/bin/env node
 'use strict';
 
-const port = (() => {
-    // Railway provides PORT environment variable
-    if (process.env.PORT) {
-        return parseInt(process.env.PORT, 10);
-    }
-
-    const args = process.argv;
-
-    if (args.length !== 3) {
-        console.error("usage: node index.js port");
-        process.exit(1);
-    }
-
-    const num = parseInt(args[2], 10);
-    if (isNaN(num)) {
-        console.error("error: argument must be an integer.");
-        process.exit(1);
-    }
-
-    return num;
-})();
-
+// Load environment variables FIRST (before reading PORT)
 require('dotenv').config();
+
+const port = (() => {
+    // Railway automatically sets PORT environment variable
+    // Check this FIRST - Railway will provide a random port like 6432, 5432, etc.
+    if (process.env.PORT) {
+        const portNum = parseInt(process.env.PORT, 10);
+        console.log(`[PORT] Railway provided PORT: ${portNum}`);
+        return portNum;
+    }
+
+    // Fallback: check command line argument (for local development)
+    const args = process.argv;
+    if (args.length >= 3) {
+        const num = parseInt(args[2], 10);
+        if (!isNaN(num)) {
+            console.log(`[PORT] Using command line argument: ${num}`);
+            return num;
+        }
+    }
+
+    // No PORT found - this should not happen in Railway
+    console.error('[PORT] ERROR: No PORT environment variable found!');
+    console.error('[PORT] Railway should automatically set PORT. Check Railway settings.');
+    process.exit(1);
+})();
 const express = require("express");
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcrypt');
@@ -3180,8 +3184,9 @@ app.use((req, res) => {
     res.status(405).json({ error: 'Method Not Allowed' });
 });
 
-const server = app.listen(port, () => {
+const server = app.listen(port, '0.0.0.0', () => {
     console.log(`[SERVER] Starting server on port ${port}`);
+    console.log(`[SERVER] Listening on 0.0.0.0:${port} (Railway accessible)`);
     console.log(`[SERVER] JWT_SECRET loaded: ${JWT_SECRET ? 'YES' : 'NO'}`);
     console.log(`[SERVER] Ready to accept connections`);
 });
