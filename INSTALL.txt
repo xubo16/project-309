@@ -1,0 +1,334 @@
+================================================================================
+CSSU Loyalty Program - Installation Guide
+================================================================================
+
+AUTHOR: xubo16
+SUBMISSION DATE: December 9, 2025
+
+================================================================================
+PRODUCTION WEBSITE
+================================================================================
+
+The application is deployed and available at:
+  https://efficient-comfort-production.up.railway.app/
+
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+1. Prerequisites
+2. Backend Setup
+3. Frontend Setup
+4. Database Setup
+5. Running the Application
+6. Testing Accounts
+7. Environment Variables
+8. Troubleshooting
+9. Production Deployment
+10. Technology Stack
+
+================================================================================
+1. PREREQUISITES
+================================================================================
+
+Before installation, ensure you have the following installed:
+
+- Node.js (v18 or higher)
+- npm (v9 or higher) or yarn
+- Git
+
+Verify installations:
+  $ node --version    # Should be v18+
+  $ npm --version     # Should be v9+
+
+================================================================================
+2. BACKEND SETUP
+================================================================================
+
+Step 1: Navigate to the backend directory
+  $ cd backend
+
+Step 2: Install dependencies
+  $ npm install
+
+Step 3: Create environment file
+  Create a file named `.env` in the backend directory with:
+  
+  PORT=3001
+  JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+  DATABASE_URL="file:./prisma/dev.db"
+  RESEND_API_KEY=your-resend-api-key-optional
+  RESEND_FROM_EMAIL=onboarding@resend.dev
+
+  Note: RESEND_API_KEY is optional. If not provided, password reset 
+        will display the token on screen instead of sending email.
+
+Step 4: Initialize the database
+  $ npx prisma generate
+  $ npx prisma migrate dev --name init
+  $ npx prisma db seed
+
+  This will:
+  - Generate Prisma Client
+  - Create the SQLite database file (backend/prisma/dev.db)
+  - Create all database tables (User, Transaction, Event, Promotion, etc.)
+  - Seed initial test data including:
+    * 15 users (1 superuser, 2 managers, 2 cashiers, 10 regular users)
+    * 8 promotions (various types and statuses)
+    * 8 events (with organizers and guests)
+    * 40+ transactions (purchases, redemptions, transfers, adjustments, event rewards)
+  
+  Note: The seed script will populate the database with realistic test data
+        that demonstrates all features of the application.
+
+Step 5: Start the backend server
+  $ node index.js 3001
+
+  The backend will be running at http://localhost:3001
+
+================================================================================
+3. FRONTEND SETUP
+================================================================================
+
+Step 1: Open a new terminal and navigate to the frontend directory
+  $ cd frontend
+
+Step 2: Install dependencies
+  $ npm install
+
+Step 3: Create environment file
+  Create a file named `.env` in the frontend directory with:
+  
+  VITE_API_URL=http://localhost:3001
+
+Step 4: Start the frontend development server
+  $ npm run dev
+
+  The frontend will be running at http://localhost:5173
+
+================================================================================
+4. DATABASE SETUP
+================================================================================
+
+LOCAL DEVELOPMENT (SQLite):
+The database is automatically created and seeded when you run the backend
+setup commands. The SQLite database file is located at:
+  backend/prisma/dev.db
+
+To reset the database and reseed:
+  $ cd backend
+  $ npx prisma migrate reset
+  $ npx prisma db seed
+
+To view the database using Prisma Studio:
+  $ cd backend
+  $ npx prisma studio
+
+  This will open a web interface at http://localhost:5555
+
+PRODUCTION DEPLOYMENT (PostgreSQL):
+For production deployment on Railway:
+  1. Railway automatically provides a PostgreSQL database
+  2. The DATABASE_URL environment variable is automatically set
+  3. On first deployment, the startup script will:
+     - Sync the database schema (prisma db push)
+     - Seed the database with test data (prisma db seed)
+  4. All test accounts and data are automatically available
+
+Note: The production database uses PostgreSQL, while local development uses SQLite.
+      Both are fully compatible with Prisma ORM.
+
+================================================================================
+5. RUNNING THE APPLICATION
+================================================================================
+
+Full Start Process:
+
+Terminal 1 (Backend):
+  $ cd backend
+  $ node index.js 3001
+
+Terminal 2 (Frontend):
+  $ cd frontend
+  $ npm run dev
+
+Access the application:
+  Open your browser and go to http://localhost:5173
+
+================================================================================
+6. TESTING ACCOUNTS
+================================================================================
+
+All test accounts use the password: Password123!
+
+Superuser:
+  - Username: admin001
+  - Role: Superuser (full access)
+  - Points: 2500
+
+Managers:
+  - Username: manager1
+  - Role: Manager
+  - Points: 1800
+
+  - Username: manager2
+  - Role: Manager
+  - Points: 1650
+
+Cashiers:
+  - Username: cashier1
+  - Role: Cashier
+  - Points: 850
+
+  - Username: cashier2
+  - Role: Cashier
+  - Points: 920
+
+Regular Users (all verified):
+  - Username: alice001 (Alice Zhang) - 1250 points
+  - Username: bob0002 (Bob Smith) - 980 points
+  - Username: carol03 (Carol Martinez) - 1420 points
+  - Username: david04 (David Kim) - 760 points
+  - Username: emily05 (Emily Brown) - 1580 points
+  - Username: frank06 (Frank Liu) - 640 points
+  - Username: grace07 (Grace Park) - 890 points
+  - Username: henry08 (Henry Chen) - 1120 points
+
+Unverified Users (for testing verification features):
+  - Username: iris009 (Iris Patel) - 320 points (unverified)
+  - Username: jack010 (Jack Wilson) - 0 points (unverified)
+
+Note: All accounts use the password: Password123!
+      The database is pre-populated with transactions, events, and promotions
+      to demonstrate all features immediately.
+
+================================================================================
+7. ENVIRONMENT VARIABLES
+================================================================================
+
+Backend (.env):
+  PORT=3001
+    - Port number for the backend server
+  
+  JWT_SECRET=your-secret-key
+    - Secret key for JWT token generation
+    - IMPORTANT: Change this in production!
+  
+  DATABASE_URL="file:./prisma/dev.db" (local)
+    - SQLite database file path for local development
+    - For production: Railway automatically sets PostgreSQL DATABASE_URL
+  
+  RESEND_API_KEY=re_xxxxx (optional)
+    - API key for Resend email service
+    - Get free API key at https://resend.com
+  
+  RESEND_FROM_EMAIL=onboarding@resend.dev (optional)
+    - Email address to send from
+
+Frontend (.env):
+  VITE_API_URL=http://localhost:3001
+    - Backend API base URL
+    - For production: use your deployed backend URL
+
+================================================================================
+8. TROUBLESHOOTING
+================================================================================
+
+Problem: Backend fails to start
+Solution:
+  - Check if port 3001 is already in use
+  - Ensure all dependencies are installed: npm install
+  - Check that .env file exists with correct values
+
+Problem: Frontend cannot connect to backend
+Solution:
+  - Verify backend is running on port 3001
+  - Check VITE_API_URL in frontend/.env
+  - Ensure CORS is enabled (already configured)
+
+Problem: Database errors
+Solution:
+  - Delete backend/prisma/dev.db
+  - Run: npx prisma migrate reset
+  - Run: npx prisma db seed
+
+Problem: "Cannot find module" errors
+Solution:
+  - Delete node_modules folder
+  - Delete package-lock.json
+  - Run: npm install
+
+Problem: Password reset email not sending
+Solution:
+  - This is expected if RESEND_API_KEY is not configured
+  - The reset token will be displayed on screen instead
+  - To enable email: sign up at https://resend.com for free API key
+
+Problem: Avatar upload not working
+Solution:
+  - Ensure backend/uploads/avatars directory exists
+  - Check file permissions on uploads directory
+  - Maximum file size is 5MB
+
+================================================================================
+9. PRODUCTION DEPLOYMENT
+================================================================================
+
+The application is deployed on Railway and accessible at:
+  https://efficient-comfort-production.up.railway.app/
+
+Production Environment:
+  - Frontend: Railway (efficient-comfort service)
+  - Backend: Railway (xuboost service)
+  - Database: PostgreSQL (Railway managed)
+  - HTTPS: Automatically enabled
+  - Environment Variables: Configured in Railway dashboard
+
+Initialization on Production:
+  - Database schema is automatically synced on first deployment
+  - Test data is automatically seeded
+  - All test accounts are immediately available
+  - No manual setup required
+
+For detailed deployment information, refer to WEBSITE.txt
+
+================================================================================
+10. TECHNOLOGY STACK
+================================================================================
+
+Frontend:
+  - React 19.2.0
+  - Material-UI (MUI) 7.3.6
+  - React Router 7.10.1
+  - Axios 1.13.2
+  - Vite 7.2.4
+  - Recharts 3.5.1 (for analytics)
+
+Backend:
+  - Node.js 20.18.1
+  - Express.js 4.21.2
+  - Prisma ORM 6.4.1
+  - PostgreSQL (production) / SQLite (local)
+  - JWT authentication
+  - Bcrypt for password hashing
+  - Multer for file uploads
+  - Resend API for email (optional)
+
+================================================================================
+ADDITIONAL NOTES
+================================================================================
+
+- Local development uses SQLite for simplicity
+- Production deployment uses PostgreSQL for reliability
+- All passwords are hashed using bcrypt
+- JWT tokens expire after 7 days
+- Avatar images are stored in backend/uploads/avatars/
+- Password reset tokens expire after 1 hour
+- Database is pre-populated with comprehensive test data
+
+For more information, visit the project repository or contact the author.
+
+================================================================================
+END OF INSTALLATION GUIDE
+================================================================================
+
