@@ -28,10 +28,15 @@ const multer = require('multer');
 const cors = require('cors');
 const { v4: uuidv4 } = require('uuid');
 const fs = require('fs');
+const { Resend } = require('resend');
 const path = require('path');
 
 const app = express();
 const prisma = new PrismaClient();
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this';
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
 
 // Middleware
 app.use(cors());
@@ -46,9 +51,6 @@ if (!fs.existsSync('uploads')) {
 if (!fs.existsSync('uploads/avatars')) {
     fs.mkdirSync('uploads/avatars', { recursive: true });
 }
-
-// JWT Secret
-const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key';
 
 // JWT Middleware
 const requireAuth = expressJwt({
@@ -118,6 +120,12 @@ const resetRateLimiter = {};
 
 // Helper functions
 function validateEmail(email) {
+    // Accept any valid email format
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validateUofTEmail(email) {
+    // UofT email validation (for specific scenarios)
     return /^[^\s@]+@mail\.utoronto\.ca$/.test(email);
 }
 
@@ -493,7 +501,18 @@ app.patch('/users/me', requireAuth, conditionalUpload, async (req, res) => {
                 console.log('[PATCH /users/me] Invalid email');
                 return res.status(400).json({ error: 'Invalid email' });
             }
-            updateData.email = email;
+            // Only update if email is different from current email
+            if (email !== user.email) {
+                // Check if email is already used by another user
+                const existingUser = await prisma.user.findUnique({ where: { email } });
+                if (existingUser && existingUser.id !== user.id) {
+                    console.log('[PATCH /users/me] Email already in use');
+                    return res.status(400).json({ error: 'Email already in use' });
+                }
+                updateData.email = email;
+            } else {
+                console.log('[PATCH /users/me] Email unchanged, skipping update');
+            }
         }
 
         if (birthday !== undefined && birthday !== null) {
@@ -717,6 +736,12 @@ app.patch('/users/:userId', requireAuth, async (req, res) => {
             }
         }
 
+        // CRITICAL: Prevent anyone from modifying superuser role
+        if (user.role === 'superuser' && role !== undefined && role !== null && role !== 'superuser') {
+            console.log('[PATCH /users/:userId] Attempted to modify superuser role - BLOCKED');
+            return res.status(403).json({ error: 'Cannot modify superuser role' });
+        }
+
         // Check role permissions - use updated suspicious value if being changed
         if (role !== undefined && role !== null) {
             console.log('[PATCH /users/:userId] Processing role:', role);
@@ -877,9 +902,41 @@ app.post('/auth/resets', async (req, res) => {
             }
         });
 
+        // Send email (if Resend is configured and user has email)
+        let emailSent = false;
+        if (resend && user.email) {
+            try {
+                const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password/${resetToken}`;
+                await resend.emails.send({
+                    from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
+                    to: user.email,
+                    subject: 'CSSU Loyalty Program - Password Reset',
+                    html: `
+                        <h2>Password Reset Request</h2>
+                        <p>Hello ${user.name || user.utorid},</p>
+                        <p>We received your password reset request. Please click the link below to reset your password:</p>
+                        <p><a href="${resetUrl}" style="background-color: #1976d2; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a></p>
+                        <p>Or copy the following link to your browser:</p>
+                        <p>${resetUrl}</p>
+                        <p>This link will expire in 1 hour.</p>
+                        <p>If you did not request a password reset, please ignore this email.</p>
+                        <hr>
+                        <p style="color: #666; font-size: 12px;">CSSU Loyalty Program</p>
+                    `
+                });
+                emailSent = true;
+                console.log('[POST /auth/resets] Email sent to:', user.email);
+            } catch (emailError) {
+                console.error('[POST /auth/resets] Failed to send email:', emailError);
+                // Email sending failure does not affect response, continue to return token
+            }
+        }
+
         res.status(202).json({
             expiresAt: expiresAt.toISOString(),
-            resetToken
+            resetToken: emailSent ? undefined : resetToken, // If email sent successfully, don't return token
+            emailSent,
+            email: emailSent ? user.email : undefined
         });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -1232,8 +1289,8 @@ app.get('/transactions', requireAuth, async (req, res) => {
 app.get('/transactions/:transactionId', requireAuth, async (req, res) => {
     try {
         const currentUser = await getUserFromAuth(req.auth);
-        if (!currentUser || !hasRole(currentUser, 'manager')) {
-            return res.status(403).json({ error: 'Forbidden' });
+        if (!currentUser) {
+            return res.status(401).json({ error: 'Unauthorized' });
         }
 
         const transactionId = parseInt(req.params.transactionId);
@@ -1244,6 +1301,14 @@ app.get('/transactions/:transactionId', requireAuth, async (req, res) => {
 
         if (!transaction) {
             return res.status(404).json({ error: 'Transaction not found' });
+        }
+
+        // Allow Cashier to view redemption transactions (they need to process them)
+        // Manager can view all transactions
+        if (!hasRole(currentUser, 'manager')) {
+            if (transaction.type !== 'redemption') {
+                return res.status(403).json({ error: 'Forbidden' });
+            }
         }
 
         const result = {
@@ -1262,6 +1327,10 @@ app.get('/transactions/:transactionId', requireAuth, async (req, res) => {
         } else if (transaction.type === 'adjustment') {
             result.relatedId = transaction.relatedId;
             result.suspicious = transaction.suspicious;
+        } else if (transaction.type === 'redemption') {
+            result.redeemed = transaction.redeemed;
+            result.processedBy = transaction.processedBy;
+            result.processed = transaction.processed;
         }
 
         res.json(result);
@@ -1417,17 +1486,29 @@ app.post('/users/:userId/transactions', requireAuth, async (req, res) => {
             return res.status(400).json({ error: 'Insufficient points' });
         }
 
-        const recipientId = parseInt(req.params.userId);
-        const recipient = await prisma.user.findUnique({ where: { id: recipientId } });
+        // Support both numeric ID and utorid
+        let recipient;
+        const userIdParam = req.params.userId;
+
+        // Check if it's a numeric ID
+        if (/^\d+$/.test(userIdParam)) {
+            const recipientId = parseInt(userIdParam);
+            recipient = await prisma.user.findUnique({ where: { id: recipientId } });
+        } else {
+            // Treat as utorid
+            recipient = await prisma.user.findUnique({ where: { utorid: userIdParam } });
+        }
 
         if (!recipient) {
             return res.status(404).json({ error: 'Recipient not found' });
         }
 
         // Prevent self-transfer
-        if (currentUser.id === recipientId) {
+        if (currentUser.id === recipient.id) {
             return res.status(400).json({ error: 'Cannot transfer to yourself' });
         }
+
+        const recipientId = recipient.id;
 
         // Create two transactions
         const senderTransaction = await prisma.transaction.create({
@@ -1756,7 +1837,10 @@ app.get('/events', optionalAuth, async (req, res) => {
         let allEvents = await prisma.event.findMany({
             where,
             include: {
-                guests: true
+                guests: true,
+                organizers: {
+                    include: { user: true }
+                }
             }
         });
 
@@ -1792,6 +1876,14 @@ app.get('/events', optionalAuth, async (req, res) => {
                 capacity: e.capacity,
                 numGuests: e.guests.length
             };
+
+            // Always include organizers info (for checking if user is an organizer)
+            // Return even if empty array, so frontend can check
+            result.organizers = (e.organizers || []).map(o => ({
+                id: o.user.id,
+                utorid: o.user.utorid,
+                name: o.user.name
+            }));
 
             if (isManager || isSuperuser) {
                 result.pointsRemain = e.pointsRemain;
@@ -3037,8 +3129,10 @@ app.delete('/promotions/:promotionId', requireAuth, async (req, res) => {
         }
 
         const now = new Date();
-        if (promotion.startTime < now) {
-            return res.status(403).json({ error: 'Cannot delete started promotion' });
+        // Cannot delete ongoing promotions (started but not ended)
+        // But can delete unstarted promotions and ended promotions
+        if (promotion.startTime <= now && promotion.endTime > now) {
+            return res.status(403).json({ error: 'Cannot delete ongoing promotion' });
         }
 
         await prisma.promotion.delete({ where: { id: promotionId } });
