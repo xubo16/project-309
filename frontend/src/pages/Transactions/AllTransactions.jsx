@@ -169,36 +169,50 @@ export default function AllTransactions() {
         All Transactions
       </Typography>
 
-      <Paper elevation={3} sx={{ p: 2, mb: 3 }}>
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} sm={3}>
+      <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
+        <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
+          Filter Transactions
+        </Typography>
+        <Grid container spacing={3} alignItems="center">
+          <Grid item xs={12} sm={6} md={3}>
             <TextField
               name="name"
               label="User (UTorID/Name)"
               fullWidth
-              size="small"
+              size="medium"
               value={filters.name}
               onChange={handleFilterChange}
+              variant="outlined"
+              InputLabelProps={{
+                shrink: true,
+              }}
+              placeholder="Search by user"
             />
           </Grid>
-          <Grid item xs={12} sm={2}>
+          <Grid item xs={12} sm={6} md={3}>
             <TextField
               name="createdBy"
               label="Creator UTorID"
               fullWidth
-              size="small"
+              size="medium"
               value={filters.createdBy}
               onChange={handleFilterChange}
+              variant="outlined"
+              InputLabelProps={{
+                shrink: true,
+              }}
+              placeholder="Search by creator"
             />
           </Grid>
-          <Grid item xs={12} sm={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Transaction Type</InputLabel>
+          <Grid item xs={12} sm={6} md={3}>
+            <FormControl fullWidth size="medium" variant="outlined">
+              <InputLabel shrink>Transaction Type</InputLabel>
               <Select
                 name="type"
                 value={filters.type}
                 label="Transaction Type"
                 onChange={handleFilterChange}
+                displayEmpty
               >
                 <MenuItem value="">All Types</MenuItem>
                 <MenuItem value="purchase">Purchase</MenuItem>
@@ -209,14 +223,15 @@ export default function AllTransactions() {
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} sm={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Suspicious Status</InputLabel>
+          <Grid item xs={12} sm={6} md={3}>
+            <FormControl fullWidth size="medium" variant="outlined">
+              <InputLabel shrink>Suspicious Status</InputLabel>
               <Select
                 name="suspicious"
                 value={filters.suspicious}
                 label="Suspicious Status"
                 onChange={handleFilterChange}
+                displayEmpty
               >
                 <MenuItem value="">All</MenuItem>
                 <MenuItem value="true">Suspicious</MenuItem>

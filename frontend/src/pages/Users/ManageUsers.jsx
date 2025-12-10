@@ -138,26 +138,35 @@ export default function ManageUsers() {
             </Box>
 
             {/* Filters */}
-            <Paper elevation={3} sx={{ p: 2, mb: 3 }}>
-                <Grid container spacing={2}>
-                    <Grid item xs={12} md={3}>
+            <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
+                <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
+                    Filter Users
+                </Typography>
+                <Grid container spacing={3}>
+                    <Grid item xs={12} sm={6} md={3}>
                         <TextField
                             fullWidth
-                            label="Search User (UTorID/Name)"
+                            label="Search User"
                             value={filters.name}
                             onChange={(e) => handleFilterChange('name', e.target.value)}
-                            size="small"
+                            size="medium"
+                            variant="outlined"
+                            InputLabelProps={{
+                                shrink: true,
+                            }}
+                            placeholder="UTorID or Name"
                         />
                     </Grid>
-                    <Grid item xs={12} md={2}>
-                        <FormControl fullWidth size="small">
-                            <InputLabel>Role</InputLabel>
+                    <Grid item xs={12} sm={6} md={3}>
+                        <FormControl fullWidth size="medium" variant="outlined">
+                            <InputLabel shrink>Role</InputLabel>
                             <Select
                                 value={filters.role}
                                 label="Role"
                                 onChange={(e) => handleFilterChange('role', e.target.value)}
+                                displayEmpty
                             >
-                                <MenuItem value="">All</MenuItem>
+                                <MenuItem value="">All Roles</MenuItem>
                                 <MenuItem value="regular">Regular User</MenuItem>
                                 <MenuItem value="cashier">Cashier</MenuItem>
                                 <MenuItem value="manager">Manager</MenuItem>
@@ -165,13 +174,14 @@ export default function ManageUsers() {
                             </Select>
                         </FormControl>
                     </Grid>
-                    <Grid item xs={12} md={2}>
-                        <FormControl fullWidth size="small">
-                            <InputLabel>Verification Status</InputLabel>
+                    <Grid item xs={12} sm={6} md={2}>
+                        <FormControl fullWidth size="medium" variant="outlined">
+                            <InputLabel shrink>Verified</InputLabel>
                             <Select
                                 value={filters.verified}
-                                label="Verification Status"
+                                label="Verified"
                                 onChange={(e) => handleFilterChange('verified', e.target.value)}
+                                displayEmpty
                             >
                                 <MenuItem value="">All</MenuItem>
                                 <MenuItem value="true">Verified</MenuItem>
@@ -179,13 +189,14 @@ export default function ManageUsers() {
                             </Select>
                         </FormControl>
                     </Grid>
-                    <Grid item xs={12} md={2}>
-                        <FormControl fullWidth size="small">
-                            <InputLabel>Activation Status</InputLabel>
+                    <Grid item xs={12} sm={6} md={2}>
+                        <FormControl fullWidth size="medium" variant="outlined">
+                            <InputLabel shrink>Activated</InputLabel>
                             <Select
                                 value={filters.activated}
-                                label="Activation Status"
+                                label="Activated"
                                 onChange={(e) => handleFilterChange('activated', e.target.value)}
+                                displayEmpty
                             >
                                 <MenuItem value="">All</MenuItem>
                                 <MenuItem value="true">Activated</MenuItem>
@@ -193,13 +204,19 @@ export default function ManageUsers() {
                             </Select>
                         </FormControl>
                     </Grid>
-                    <Grid item xs={12} md={3}>
+                    <Grid item xs={12} sm={6} md={2}>
                         <Button
                             variant="outlined"
                             fullWidth
+                            color="primary"
                             onClick={() => {
                                 setFilters({ name: '', role: '', verified: '', activated: '' });
                                 setPage(0);
+                            }}
+                            sx={{
+                                height: '100%',
+                                textTransform: 'none',
+                                fontWeight: 600,
                             }}
                         >
                             Clear Filters

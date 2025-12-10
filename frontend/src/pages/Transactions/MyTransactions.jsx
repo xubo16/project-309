@@ -110,16 +110,30 @@ export default function MyTransactions() {
             {/* Filters */}
             <Card sx={{ mb: 3 }}>
                 <CardContent>
-                    <Grid container spacing={2}>
-                        <Grid item xs={12} md={4}>
+                    <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
+                        Filter Transactions
+                    </Typography>
+                    <Grid container spacing={3}>
+                        <Grid item xs={12} sm={6} md={4}>
                             <TextField
                                 select
                                 fullWidth
                                 label="Transaction Type"
                                 value={filters.type}
                                 onChange={(e) => handleFilterChange('type', e.target.value)}
+                                variant="outlined"
+                                size="medium"
+                                InputLabelProps={{
+                                    shrink: true,
+                                }}
+                                sx={{
+                                    '& .MuiInputLabel-root': {
+                                        backgroundColor: 'white',
+                                        px: 0.5,
+                                    }
+                                }}
                             >
-                                <MenuItem value="">All</MenuItem>
+                                <MenuItem value="">All Types</MenuItem>
                                 <MenuItem value="purchase">Purchase</MenuItem>
                                 <MenuItem value="redemption">Redemption</MenuItem>
                                 <MenuItem value="transfer">Transfer</MenuItem>
@@ -128,13 +142,24 @@ export default function MyTransactions() {
                             </TextField>
                         </Grid>
 
-                        <Grid item xs={12} md={4}>
+                        <Grid item xs={12} sm={6} md={4}>
                             <TextField
                                 select
                                 fullWidth
                                 label="Points Range"
                                 value={filters.operator}
                                 onChange={(e) => handleFilterChange('operator', e.target.value)}
+                                variant="outlined"
+                                size="medium"
+                                InputLabelProps={{
+                                    shrink: true,
+                                }}
+                                sx={{
+                                    '& .MuiInputLabel-root': {
+                                        backgroundColor: 'white',
+                                        px: 0.5,
+                                    }
+                                }}
                             >
                                 <MenuItem value="">No Limit</MenuItem>
                                 <MenuItem value="gte">Greater than or equal</MenuItem>
@@ -142,7 +167,7 @@ export default function MyTransactions() {
                             </TextField>
                         </Grid>
 
-                        <Grid item xs={12} md={4}>
+                        <Grid item xs={12} sm={6} md={4}>
                             <TextField
                                 fullWidth
                                 type="number"
@@ -150,19 +175,36 @@ export default function MyTransactions() {
                                 value={filters.amount}
                                 onChange={(e) => handleFilterChange('amount', e.target.value)}
                                 disabled={!filters.operator}
+                                variant="outlined"
+                                size="medium"
+                                InputLabelProps={{
+                                    shrink: true,
+                                }}
+                                sx={{
+                                    '& .MuiInputLabel-root': {
+                                        backgroundColor: 'white',
+                                        px: 0.5,
+                                    }
+                                }}
+                                placeholder="Enter amount"
                             />
                         </Grid>
                     </Grid>
 
-                    <Box sx={{ mt: 2 }}>
+                    <Box sx={{ mt: 3 }}>
                         <Button
                             variant="outlined"
+                            color="primary"
                             onClick={() => {
                                 setFilters({ type: '', operator: '', amount: '' });
                                 setPage(0);
                             }}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: 600,
+                            }}
                         >
-                            Clear Filters
+                            Clear All Filters
                         </Button>
                     </Box>
                 </CardContent>
