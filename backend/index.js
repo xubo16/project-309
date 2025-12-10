@@ -345,7 +345,7 @@ app.get('/users', requireAuth, async (req, res) => {
             return res.status(403).json({ error: 'Forbidden' });
         }
 
-        const { name, role, verified, activated, page = 1, limit = 10 } = req.query;
+        const { name, role, verified, suspicious, activated, page = 1, limit = 10 } = req.query;
 
         const pageNum = parseInt(page);
         const limitNum = parseInt(limit);
@@ -367,6 +367,7 @@ app.get('/users', requireAuth, async (req, res) => {
         }
         if (role) where.role = role;
         if (verified !== undefined) where.verified = verified === 'true';
+        if (suspicious !== undefined) where.suspicious = suspicious === 'true';
         if (activated !== undefined) {
             if (activated === 'true') {
                 where.lastLogin = { not: null };
@@ -391,6 +392,7 @@ app.get('/users', requireAuth, async (req, res) => {
                 createdAt: true,
                 lastLogin: true,
                 verified: true,
+                suspicious: true,
                 avatarUrl: true
             }
         });
@@ -608,26 +610,39 @@ app.patch('/users/me', requireAuth, conditionalUpload, async (req, res) => {
 // GET /users/:userId
 app.get('/users/:userId', requireAuth, async (req, res) => {
     try {
+        console.log('[GET /users/:userId] ===== REQUEST START =====');
         const currentUser = await getUserFromAuth(req.auth);
         if (!currentUser) {
+            console.log('[GET /users/:userId] No current user found');
             return res.status(401).json({ error: 'Unauthorized' });
         }
+        console.log('[GET /users/:userId] Current user:', currentUser.utorid, 'role:', currentUser.role);
+
         if (!hasRole(currentUser, 'cashier')) {
+            console.log('[GET /users/:userId] User does not have cashier role, forbidden');
             return res.status(403).json({ error: 'Forbidden' });
         }
 
         const userId = parseInt(req.params.userId);
+        console.log('[GET /users/:userId] Fetching user with ID:', userId);
+
         const user = await prisma.user.findUnique({
             where: { id: userId }
         });
 
         if (!user) {
+            console.log('[GET /users/:userId] User not found');
             return res.status(404).json({ error: 'User not found' });
         }
 
+        console.log('[GET /users/:userId] User from DB - suspicious:', user.suspicious, 'type:', typeof user.suspicious);
+        console.log('[GET /users/:userId] Is current user manager?', hasRole(currentUser, 'manager'));
+
         if (hasRole(currentUser, 'manager')) {
             const availablePromotions = await getAvailablePromotions(userId);
-            return res.json({
+            console.log('[GET /users/:userId] ===== RETURNING USER DATA FOR MANAGER =====');
+            console.log('[GET /users/:userId] User from database - suspicious:', user.suspicious, 'type:', typeof user.suspicious);
+            const responseData = {
                 id: user.id,
                 utorid: user.utorid,
                 name: user.name,
@@ -638,6 +653,7 @@ app.get('/users/:userId', requireAuth, async (req, res) => {
                 createdAt: user.createdAt.toISOString(),
                 lastLogin: user.lastLogin ? user.lastLogin.toISOString() : null,
                 verified: user.verified,
+                suspicious: user.suspicious,
                 avatarUrl: user.avatarUrl,
                 promotions: (availablePromotions || []).map(p => ({
                     id: p.id,
@@ -646,10 +662,15 @@ app.get('/users/:userId', requireAuth, async (req, res) => {
                     rate: p.rate,
                     points: p.points
                 }))
-            });
+            };
+            console.log('[GET /users/:userId] Response data suspicious field:', responseData.suspicious);
+            console.log('[GET /users/:userId] Full response data:', JSON.stringify(responseData, null, 2));
+            return res.json(responseData);
         } else {
+            console.log('[GET /users/:userId] ===== RETURNING USER DATA FOR CASHIER (NOT MANAGER) =====');
+            console.log('[GET /users/:userId] User suspicious from DB:', user.suspicious);
             const availablePromotions = await getAvailablePromotions(userId);
-            return res.json({
+            const cashierResponse = {
                 id: user.id,
                 utorid: user.utorid,
                 name: user.name,
@@ -662,7 +683,9 @@ app.get('/users/:userId', requireAuth, async (req, res) => {
                     rate: p.rate,
                     points: p.points
                 }))
-            });
+            };
+            console.log('[GET /users/:userId] Cashier response (no suspicious field):', JSON.stringify(cashierResponse, null, 2));
+            return res.json(cashierResponse);
         }
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -745,7 +768,11 @@ app.patch('/users/:userId', requireAuth, async (req, res) => {
         }
         let parsedSuspicious = null;
         if (suspicious !== undefined) {
+            console.log('[PATCH /users/:userId] ===== SUSPICIOUS FIELD PROCESSING =====');
             console.log('[PATCH /users/:userId] Processing suspicious:', suspicious, 'type:', typeof suspicious);
+            console.log('[PATCH /users/:userId] Current user suspicious status:', user.suspicious);
+            console.log('[PATCH /users/:userId] Target user role:', user.role);
+
             // Handle null explicitly - null means don't update this field
             if (suspicious === null) {
                 console.log('[PATCH /users/:userId] suspicious is null, skipping');
@@ -759,8 +786,12 @@ app.patch('/users/:userId', requireAuth, async (req, res) => {
                     return res.status(400).json({ error: 'Invalid suspicious value' });
                 }
                 // parsedSuspicious is either true or false
+                // Note: Any user can be marked as suspicious, but only suspicious cashiers' transactions require approval
                 updateData.suspicious = parsedSuspicious;
+                console.log('[PATCH /users/:userId] Added suspicious to updateData:', parsedSuspicious);
             }
+        } else {
+            console.log('[PATCH /users/:userId] suspicious field is undefined, not updating');
         }
 
         // CRITICAL: Prevent anyone from modifying superuser role
@@ -810,12 +841,18 @@ app.patch('/users/:userId', requireAuth, async (req, res) => {
             return res.status(400).json({ error: 'No valid fields to update' });
         }
 
-        console.log('[PATCH /users/:userId] updateData:', updateData);
+        console.log('[PATCH /users/:userId] ===== FINAL UPDATE DATA =====');
+        console.log('[PATCH /users/:userId] updateData:', JSON.stringify(updateData, null, 2));
 
         const updated = await prisma.user.update({
             where: { id: userId },
             data: updateData
         });
+
+        console.log('[PATCH /users/:userId] ===== AFTER DATABASE UPDATE =====');
+        console.log('[PATCH /users/:userId] Updated user suspicious:', updated.suspicious);
+        console.log('[PATCH /users/:userId] Updated user verified:', updated.verified);
+        console.log('[PATCH /users/:userId] Updated user role:', updated.role);
 
         const response = {
             id: updated.id,
@@ -837,8 +874,6 @@ app.patch('/users/:userId', requireAuth, async (req, res) => {
             }
         }
         if (suspicious !== undefined) {
-            // Include suspicious in response if it was actually updated
-            // Check if parsedSuspicious was not null (meaning a valid boolean value was provided)
             if (parsedSuspicious !== null) {
                 response.suspicious = updated.suspicious;
                 console.log('[PATCH /users/:userId] Adding suspicious to response:', updated.suspicious);

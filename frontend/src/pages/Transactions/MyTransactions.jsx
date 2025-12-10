@@ -19,7 +19,7 @@ import {
     Button,
 } from '@mui/material';
 import { transactionsAPI } from '../../api/transactions';
-import { format } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { enUS } from 'date-fns/locale';
 
 export default function MyTransactions() {
@@ -77,6 +77,21 @@ export default function MyTransactions() {
     const handleFilterChange = (field, value) => {
         setFilters(prev => ({ ...prev, [field]: value }));
         setPage(0);
+    };
+
+    // Safe date formatter that handles invalid dates
+    const formatDate = (dateString, formatStr = 'yyyy-MM-dd HH:mm') => {
+        if (!dateString) return '-';
+        try {
+            const date = typeof dateString === 'string' ? parseISO(dateString) : new Date(dateString);
+            if (isValid(date)) {
+                return format(date, formatStr, { locale: enUS });
+            }
+            return 'Invalid Date';
+        } catch (error) {
+            console.error('Date formatting error:', error, dateString);
+            return 'Invalid Date';
+        }
     };
 
     const getTypeLabel = (type) => {
@@ -295,9 +310,7 @@ export default function MyTransactions() {
                                                     </TableCell>
                                                     <TableCell>{tx.createdBy || '-'}</TableCell>
                                                     <TableCell>
-                                                        {tx.createdAt
-                                                            ? format(new Date(tx.createdAt), 'yyyy-MM-dd HH:mm', { locale: enUS })
-                                                            : '-'}
+                                                        {formatDate(tx.createdAt)}
                                                     </TableCell>
                                                 </TableRow>
                                             ))

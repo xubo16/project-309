@@ -161,6 +161,27 @@ Access the application:
 
 All test accounts use the password: Password111.
 
+PASSWORD REQUIREMENTS:
+When creating new accounts or resetting passwords, the password must meet
+the following requirements:
+  - Length: 8-20 characters
+  - Must contain at least one uppercase letter (A-Z)
+  - Must contain at least one lowercase letter (a-z)
+  - Must contain at least one digit (0-9)
+  - Must contain at least one special character (!@#$%^&*()_+-=[]{}|;:,.<>?/~`)
+
+Examples of valid passwords:
+  - Password111.
+  - MyPass123!
+  - Test@2024
+  - Secure#2025
+
+Examples of invalid passwords:
+  - password123 (missing uppercase and special character)
+  - PASSWORD123! (missing lowercase)
+  - Password! (missing digit)
+  - Pass123 (too short, less than 8 characters)
+
 Superuser:
   - Username: admin001
   - Role: Superuser (full access)
@@ -207,10 +228,8 @@ Note: All accounts use the password: Password111.
 ================================================================================
 
 Backend (.env):
-  PORT=3001
-    - Port number for the backend server
   
-  JWT_SECRET=your-secret-key
+  JWT_SECRET=cssu-loyalty-production-secret-key-2025
     - Secret key for JWT token generation
     - IMPORTANT: Change this in production!
   
@@ -218,7 +237,7 @@ Backend (.env):
     - SQLite database file path for local development
     - For production: Railway automatically sets PostgreSQL DATABASE_URL
   
-  RESEND_API_KEY=re_xxxxx (optional)
+  RESEND_API_KEY=re_YGoqdvqY_As7znHDatLxFrt3EZmkb3XdS (optional)
     - API key for Resend email service
     - Get free API key at https://resend.com
   
@@ -230,48 +249,9 @@ Frontend (.env):
     - Backend API base URL
     - For production: use your deployed backend URL
 
-================================================================================
-8. TROUBLESHOOTING
-================================================================================
-
-Problem: Backend fails to start
-Solution:
-  - Check if port 3001 is already in use
-  - Ensure all dependencies are installed: npm install
-  - Check that .env file exists with correct values
-
-Problem: Frontend cannot connect to backend
-Solution:
-  - Verify backend is running on port 3001
-  - Check VITE_API_URL in frontend/.env
-  - Ensure CORS is enabled (already configured)
-
-Problem: Database errors
-Solution:
-  - Delete backend/prisma/dev.db
-  - Run: npx prisma migrate reset
-  - Run: npx prisma db seed
-
-Problem: "Cannot find module" errors
-Solution:
-  - Delete node_modules folder
-  - Delete package-lock.json
-  - Run: npm install
-
-Problem: Password reset email not sending
-Solution:
-  - This is expected if RESEND_API_KEY is not configured
-  - The reset token will be displayed on screen instead
-  - To enable email: sign up at https://resend.com for free API key
-
-Problem: Avatar upload not working
-Solution:
-  - Ensure backend/uploads/avatars directory exists
-  - Check file permissions on uploads directory
-  - Maximum file size is 5MB
 
 ================================================================================
-9. PRODUCTION DEPLOYMENT
+8. PRODUCTION DEPLOYMENT
 ================================================================================
 
 The application is deployed on Railway and accessible at:
@@ -282,7 +262,17 @@ Production Environment:
   - Backend: Railway (xuboost service)
   - Database: PostgreSQL (Railway managed)
   - HTTPS: Automatically enabled
-  - Environment Variables: Configured in Railway dashboard
+  - Environment Variables(add to raw editor):
+              backend variable : {
+                JWT_SECRET="cssu-loyalty-production-secret-key-2025"
+                DATABASE_URL="${{Postgres.DATABASE_URL}}"
+                RESEND_API_KEY="re_YGoqdvqY_As7znHDatLxFrt3EZmkb3XdS"
+                RESEND_FROM_EMAIL="onboarding@resend.dev"
+              }
+              frontend variable : {
+                VITE_API_URL="https://xuboost-production.up.railway.app" 
+                (here you need add your own backend url you generate, what i write is just example)
+              }
 
 Initialization on Production:
   - Database schema is automatically synced on first deployment
@@ -321,6 +311,8 @@ ADDITIONAL NOTES
 - Local development uses SQLite for simplicity
 - Production deployment uses PostgreSQL for reliability
 - All passwords are hashed using bcrypt
+- Password format requirements: 8-20 characters, must include uppercase,
+  lowercase, digit, and special character (see Section 6 for details)
 - JWT tokens expire after 7 days
 - Avatar images are stored in backend/uploads/avatars/
 - Password reset tokens expire after 1 hour

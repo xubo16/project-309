@@ -65,14 +65,14 @@ export default function CreateUser() {
                 Create New User
             </Typography>
 
-            <Card>
-                <CardContent>
+            <Card sx={{ maxWidth: 800, mx: 'auto' }}>
+                <CardContent sx={{ p: 4 }}>
                     <Alert severity="info" sx={{ mb: 3 }}>
                         After creating a user, the system will generate a password reset link. Users need to activate their account by resetting their password.
                     </Alert>
 
                     <Box component="form" onSubmit={handleSubmit}>
-                        <Grid container spacing={2}>
+                        <Grid container spacing={3}>
                             <Grid item xs={12}>
                                 <TextField
                                     label="UTorID"
@@ -81,6 +81,17 @@ export default function CreateUser() {
                                     value={formData.utorid}
                                     onChange={handleFormChange}
                                     required
+                                    variant="outlined"
+                                    size="medium"
+                                    InputLabelProps={{
+                                        shrink: true,
+                                    }}
+                                    sx={{
+                                        '& .MuiInputLabel-root': {
+                                            backgroundColor: 'white',
+                                            px: 0.5,
+                                        }
+                                    }}
                                     helperText="UTorID format: lowercase letters + numbers, e.g., alice001"
                                 />
                             </Grid>
@@ -93,6 +104,17 @@ export default function CreateUser() {
                                     value={formData.name}
                                     onChange={handleFormChange}
                                     required
+                                    variant="outlined"
+                                    size="medium"
+                                    InputLabelProps={{
+                                        shrink: true,
+                                    }}
+                                    sx={{
+                                        '& .MuiInputLabel-root': {
+                                            backgroundColor: 'white',
+                                            px: 0.5,
+                                        }
+                                    }}
                                     helperText="1-50 characters"
                                 />
                             </Grid>
@@ -106,28 +128,51 @@ export default function CreateUser() {
                                     value={formData.email}
                                     onChange={handleFormChange}
                                     required
+                                    variant="outlined"
+                                    size="medium"
+                                    InputLabelProps={{
+                                        shrink: true,
+                                    }}
+                                    sx={{
+                                        '& .MuiInputLabel-root': {
+                                            backgroundColor: 'white',
+                                            px: 0.5,
+                                        }
+                                    }}
                                     helperText="User email address"
                                 />
                             </Grid>
                         </Grid>
 
                         {error && (
-                            <Alert severity="error" sx={{ mt: 2 }}>
+                            <Alert severity="error" sx={{ mt: 3 }}>
                                 {error}
                             </Alert>
                         )}
 
-                        <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
+                        <Box sx={{ mt: 4, display: 'flex', gap: 2 }}>
                             <Button
                                 type="submit"
                                 variant="contained"
+                                size="large"
                                 disabled={loading}
+                                sx={{
+                                    px: 4,
+                                    py: 1.5,
+                                    fontWeight: 600,
+                                }}
                             >
                                 {loading ? <CircularProgress size={24} /> : 'Create User'}
                             </Button>
                             <Button
                                 variant="outlined"
+                                size="large"
                                 onClick={() => navigate('/manage-users')}
+                                sx={{
+                                    px: 4,
+                                    py: 1.5,
+                                    fontWeight: 600,
+                                }}
                             >
                                 Cancel
                             </Button>

@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { promotionsAPI } from '../../api/promotions';
-import { format } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 
 export default function PromotionsList() {
   const navigate = useNavigate();
@@ -97,6 +97,21 @@ export default function PromotionsList() {
       details.push(`Extra Points: ${promo.points} points`);
     }
     return details.join(' | ');
+  };
+
+  // Safe date formatter that handles invalid dates
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    try {
+      const date = typeof dateString === 'string' ? parseISO(dateString) : new Date(dateString);
+      if (isValid(date)) {
+        return format(date, 'yyyy-MM-dd');
+      }
+      return 'Invalid Date';
+    } catch (error) {
+      console.error('Date formatting error:', error, dateString);
+      return 'Invalid Date';
+    }
   };
 
   return (
@@ -217,8 +232,7 @@ export default function PromotionsList() {
                     </Typography>
 
                     <Typography variant="caption" color="text.secondary">
-                      Valid: {format(new Date(promo.startTime), 'yyyy-MM-dd')} - 
-                      {format(new Date(promo.endTime), 'yyyy-MM-dd')}
+                      Valid: {formatDate(promo.startTime)} - {formatDate(promo.endTime)}
                     </Typography>
                   </CardContent>
 

@@ -29,7 +29,7 @@ import {
 import { Edit as EditIcon, Add as AddIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { usersAPI } from '../../api/users';
-import { format } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { useSnackbar } from 'notistack';
 import { useAuth } from '../../context/AuthContext';
 
@@ -46,6 +46,7 @@ export default function ManageUsers() {
         name: '',
         role: '',
         verified: '',
+        suspicious: '',
         activated: '',
     });
 
@@ -54,6 +55,21 @@ export default function ManageUsers() {
             fetchUsers();
         }
     }, [hasRole, page, rowsPerPage, filters]);
+
+    // Safe date formatter that handles invalid dates
+    const formatDate = (dateString, formatStr = 'yyyy-MM-dd') => {
+        if (!dateString) return '-';
+        try {
+            const date = typeof dateString === 'string' ? parseISO(dateString) : new Date(dateString);
+            if (isValid(date)) {
+                return format(date, formatStr);
+            }
+            return 'Invalid Date';
+        } catch (error) {
+            console.error('Date formatting error:', error, dateString);
+            return 'Invalid Date';
+        }
+    };
 
     const fetchUsers = async () => {
         setLoading(true);
@@ -66,6 +82,7 @@ export default function ManageUsers() {
             if (filters.name) params.name = filters.name;
             if (filters.role) params.role = filters.role;
             if (filters.verified !== '') params.verified = filters.verified;
+            if (filters.suspicious !== '') params.suspicious = filters.suspicious;
             if (filters.activated !== '') params.activated = filters.activated;
 
             const res = await usersAPI.getUsers(params);
@@ -191,6 +208,21 @@ export default function ManageUsers() {
                     </Grid>
                     <Grid item xs={12} sm={6} md={2}>
                         <FormControl fullWidth size="medium" variant="outlined">
+                            <InputLabel shrink>Suspicious</InputLabel>
+                            <Select
+                                value={filters.suspicious}
+                                label="Suspicious"
+                                onChange={(e) => handleFilterChange('suspicious', e.target.value)}
+                                displayEmpty
+                            >
+                                <MenuItem value="">All</MenuItem>
+                                <MenuItem value="true">Suspicious</MenuItem>
+                                <MenuItem value="false">Normal</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={2}>
+                        <FormControl fullWidth size="medium" variant="outlined">
                             <InputLabel shrink>Activated</InputLabel>
                             <Select
                                 value={filters.activated}
@@ -210,7 +242,7 @@ export default function ManageUsers() {
                             fullWidth
                             color="primary"
                             onClick={() => {
-                                setFilters({ name: '', role: '', verified: '', activated: '' });
+                                setFilters({ name: '', role: '', verified: '', suspicious: '', activated: '' });
                                 setPage(0);
                             }}
                             sx={{
@@ -244,6 +276,7 @@ export default function ManageUsers() {
                                     <TableCell>Role</TableCell>
                                     <TableCell>Points</TableCell>
                                     <TableCell>Verification Status</TableCell>
+                                    <TableCell>Suspicious Status</TableCell>
                                     <TableCell>Activation Status</TableCell>
                                     <TableCell>Registration Date</TableCell>
                                     <TableCell>Last Login</TableCell>
@@ -273,6 +306,13 @@ export default function ManageUsers() {
                                             )}
                                         </TableCell>
                                         <TableCell>
+                                            {user.suspicious ? (
+                                                <Chip label="Suspicious" color="error" size="small" />
+                                            ) : (
+                                                <Chip label="Normal" color="success" size="small" />
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
                                             {user.lastLogin ? (
                                                 <Chip label="Activated" color="success" size="small" />
                                             ) : (
@@ -280,12 +320,10 @@ export default function ManageUsers() {
                                             )}
                                         </TableCell>
                                         <TableCell>
-                                            {format(new Date(user.createdAt), 'yyyy-MM-dd')}
+                                            {formatDate(user.createdAt)}
                                         </TableCell>
                                         <TableCell>
-                                            {user.lastLogin
-                                                ? format(new Date(user.lastLogin), 'yyyy-MM-dd HH:mm')
-                                                : '-'}
+                                            {formatDate(user.lastLogin, 'yyyy-MM-dd HH:mm')}
                                         </TableCell>
                                         <TableCell>
                                             <IconButton

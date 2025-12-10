@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { promotionsAPI } from '../../api/promotions';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { useSnackbar } from 'notistack';
 import { useAuth } from '../../context/AuthContext';
 
@@ -56,12 +56,28 @@ export default function CreateEditPromotion() {
     try {
       const res = await promotionsAPI.getPromotionDetail(promotionId);
       const promo = res.data;
+
+      // Safe date parsing
+      const parseDate = (dateString) => {
+        if (!dateString) return '';
+        try {
+          const date = parseISO(dateString);
+          if (isValid(date)) {
+            return format(date, "yyyy-MM-dd'T'HH:mm");
+          }
+          return '';
+        } catch (error) {
+          console.error('Date parsing error:', error, dateString);
+          return '';
+        }
+      };
+
       setFormData({
         name: promo.name,
         description: promo.description || '',
         type: promo.type,
-        startTime: format(parseISO(promo.startTime), "yyyy-MM-dd'T'HH:mm"),
-        endTime: format(parseISO(promo.endTime), "yyyy-MM-dd'T'HH:mm"),
+        startTime: parseDate(promo.startTime),
+        endTime: parseDate(promo.endTime),
         minSpending: promo.minSpending || '',
         rate: promo.rate || '',
         points: promo.points || '',
@@ -141,10 +157,10 @@ export default function CreateEditPromotion() {
         {isEditMode ? 'Edit Promotion' : 'Create New Promotion'}
       </Typography>
 
-      <Card>
-        <CardContent>
+      <Card sx={{ maxWidth: 1000, mx: 'auto' }}>
+        <CardContent sx={{ p: 4 }}>
           <Box component="form" onSubmit={handleSubmit}>
-            <Grid container spacing={2}>
+            <Grid container spacing={3}>
               <Grid item xs={12}>
                 <TextField
                   label="Promotion Name"
@@ -153,6 +169,18 @@ export default function CreateEditPromotion() {
                   value={formData.name}
                   onChange={handleFormChange}
                   required
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Enter promotion name"
                 />
               </Grid>
 
@@ -161,22 +189,41 @@ export default function CreateEditPromotion() {
                   label="Description"
                   fullWidth
                   multiline
-                  rows={3}
+                  rows={4}
                   name="description"
                   value={formData.description}
                   onChange={handleFormChange}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Enter promotion description (optional)"
                 />
               </Grid>
 
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth>
-                  <InputLabel>Type</InputLabel>
+                <FormControl fullWidth variant="outlined" size="medium">
+                  <InputLabel shrink>Type</InputLabel>
                   <Select
                     name="type"
                     value={formData.type}
                     label="Type"
                     onChange={handleFormChange}
                     required
+                    displayEmpty
+                    sx={{
+                      '& .MuiInputLabel-root': {
+                        backgroundColor: 'white',
+                        px: 0.5,
+                      }
+                    }}
                   >
                     <MenuItem value="automatic">Automatic</MenuItem>
                     <MenuItem value="one-time">One-time</MenuItem>
@@ -193,18 +240,44 @@ export default function CreateEditPromotion() {
                   value={formData.minSpending}
                   onChange={handleFormChange}
                   inputProps={{ step: '0.01', min: '0' }}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Optional"
+                  helperText="Minimum spending to apply promotion"
                 />
               </Grid>
 
               <Grid item xs={12} md={6}>
                 <TextField
-                  label="Extra Rate (Decimal between 0-1, e.g., 0.1 means 10%)"
+                  label="Extra Rate (%)"
                   fullWidth
                   type="number"
                   name="rate"
                   value={formData.rate}
                   onChange={handleFormChange}
                   inputProps={{ step: '0.01', min: '0', max: '1' }}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="e.g., 0.1 for 10%"
+                  helperText="Decimal between 0-1 (e.g., 0.1 = 10%)"
                 />
               </Grid>
 
@@ -217,6 +290,19 @@ export default function CreateEditPromotion() {
                   value={formData.points}
                   onChange={handleFormChange}
                   inputProps={{ min: '0' }}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Optional"
+                  helperText="Fixed bonus points for this promotion"
                 />
               </Grid>
 
@@ -230,6 +316,14 @@ export default function CreateEditPromotion() {
                   onChange={handleFormChange}
                   InputLabelProps={{ shrink: true }}
                   required
+                  variant="outlined"
+                  size="medium"
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
                 />
               </Grid>
 
@@ -243,27 +337,47 @@ export default function CreateEditPromotion() {
                   onChange={handleFormChange}
                   InputLabelProps={{ shrink: true }}
                   required
+                  variant="outlined"
+                  size="medium"
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
                 />
               </Grid>
             </Grid>
 
             {error && (
-              <Alert severity="error" sx={{ mt: 2 }}>
+              <Alert severity="error" sx={{ mt: 3 }}>
                 {error}
               </Alert>
             )}
 
-            <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
+            <Box sx={{ mt: 4, display: 'flex', gap: 2 }}>
               <Button
                 type="submit"
                 variant="contained"
+                size="large"
                 disabled={loading}
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontWeight: 600,
+                }}
               >
-                {loading ? <CircularProgress size={24} /> : (isEditMode ? 'Update' : 'Create')}
+                {loading ? <CircularProgress size={24} /> : (isEditMode ? 'Update Promotion' : 'Create Promotion')}
               </Button>
               <Button
                 variant="outlined"
+                size="large"
                 onClick={() => navigate('/manage-promotions')}
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontWeight: 600,
+                }}
               >
                 Cancel
               </Button>

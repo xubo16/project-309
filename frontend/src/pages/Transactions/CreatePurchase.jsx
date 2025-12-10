@@ -134,11 +134,11 @@ export default function CreatePurchase() {
         Create Purchase Transaction
       </Typography>
 
-      <Card>
-        <CardContent>
+      <Card sx={{ maxWidth: 1200, mx: 'auto' }}>
+        <CardContent sx={{ p: 4 }}>
           <Box component="form" onSubmit={handleSubmit}>
             {/* Search user */}
-            <Grid container spacing={2}>
+            <Grid container spacing={3}>
               <Grid item xs={12} md={8}>
                 <TextField
                   fullWidth
@@ -147,6 +147,17 @@ export default function CreatePurchase() {
                   onChange={(e) => setFormData({ ...formData, utorid: e.target.value })}
                   placeholder="Enter user's UTorID"
                   required
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
                 />
               </Grid>
               <Grid item xs={12} md={4}>
@@ -155,7 +166,10 @@ export default function CreatePurchase() {
                   variant="outlined"
                   onClick={handleSearchUser}
                   disabled={!formData.utorid || searchingUser}
-                  sx={{ height: '56px' }}
+                  sx={{
+                    height: '56px',
+                    fontWeight: 600,
+                  }}
                 >
                   {searchingUser ? <CircularProgress size={24} /> : 'Search User'}
                 </Button>
@@ -164,7 +178,7 @@ export default function CreatePurchase() {
 
             {/* User information display */}
             {customer && (
-              <Alert severity="info" sx={{ mt: 2 }}>
+              <Alert severity="info" sx={{ mt: 3 }}>
                 <Typography variant="body1">
                   Ready to create transaction for user <strong>{customer.utorid}</strong>
                 </Typography>
@@ -175,7 +189,7 @@ export default function CreatePurchase() {
             )}
 
             {/* Transaction information */}
-            <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid container spacing={3} sx={{ mt: 1 }}>
               <Grid item xs={12} md={6}>
                 <TextField
                   fullWidth
@@ -186,32 +200,53 @@ export default function CreatePurchase() {
                   onChange={(e) => setFormData({ ...formData, spent: e.target.value })}
                   inputProps={{ step: '0.01', min: '0' }}
                   helperText={`Expected to earn ${calculatePoints()} points`}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
                 />
               </Grid>
 
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth>
-                  <InputLabel>Apply Promotions (Optional)</InputLabel>
+                <FormControl fullWidth variant="outlined" size="medium">
+                  <InputLabel shrink>Apply Promotions (Optional)</InputLabel>
                   <Select
                     multiple
                     value={formData.promotionIds}
                     onChange={(e) => setFormData({ ...formData, promotionIds: e.target.value })}
-                    input={<OutlinedInput label="Apply Promotions (Optional)" />}
-                    renderValue={(selected) => (
-                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        {selected.map((value) => {
-                          const promo = availablePromotions.find(p => p.id === value);
-                          return <Chip key={value} label={promo?.name || value} size="small" />;
-                        })}
-                      </Box>
-                    )}
+                    input={<OutlinedInput label="Apply Promotions (Optional)" notched />}
+                    displayEmpty
+                    renderValue={(selected) => {
+                      if (selected.length === 0) {
+                        return <span style={{ color: '#999' }}>Select promotions</span>;
+                      }
+                      return (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                          {selected.map((value) => {
+                            const promo = availablePromotions.find(p => p.id === value);
+                            return <Chip key={value} label={promo?.name || value} size="small" />;
+                          })}
+                        </Box>
+                      );
+                    }}
                   >
-                    {availablePromotions.map((promo) => (
-                      <MenuItem key={promo.id} value={promo.id}>
-                        {promo.name}
-                        {promo.minSpending && ` (Min spending: $${promo.minSpending})`}
-                      </MenuItem>
-                    ))}
+                    {availablePromotions.length === 0 ? (
+                      <MenuItem disabled>No promotions available</MenuItem>
+                    ) : (
+                      availablePromotions.map((promo) => (
+                        <MenuItem key={promo.id} value={promo.id}>
+                          {promo.name}
+                          {promo.minSpending && ` (Min spending: $${promo.minSpending})`}
+                        </MenuItem>
+                      ))
+                    )}
                   </Select>
                 </FormControl>
               </Grid>
@@ -220,21 +255,38 @@ export default function CreatePurchase() {
                 <TextField
                   fullWidth
                   multiline
-                  rows={3}
+                  rows={4}
                   label="Remark (Optional)"
                   value={formData.remark}
                   onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+                  placeholder="Add any additional notes here..."
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
                 />
               </Grid>
             </Grid>
 
             {/* Submit button */}
-            <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
+            <Box sx={{ mt: 4, display: 'flex', gap: 2 }}>
               <Button
                 type="submit"
                 variant="contained"
                 size="large"
                 disabled={loading || !customer}
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontWeight: 600,
+                }}
               >
                 {loading ? <CircularProgress size={24} /> : 'Create Transaction'}
               </Button>
@@ -242,6 +294,11 @@ export default function CreatePurchase() {
                 variant="outlined"
                 size="large"
                 onClick={() => navigate(-1)}
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontWeight: 600,
+                }}
               >
                 Cancel
               </Button>

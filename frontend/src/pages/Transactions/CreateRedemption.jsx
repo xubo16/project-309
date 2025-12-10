@@ -144,8 +144,8 @@ export default function CreateRedemption() {
             </Alert>
 
             {!redemption ? (
-                <Card>
-                    <CardContent>
+                <Card sx={{ maxWidth: 800, mx: 'auto' }}>
+                    <CardContent sx={{ p: 4 }}>
                         <Box component="form" onSubmit={handleSubmit}>
                             <TextField
                                 fullWidth
@@ -156,17 +156,40 @@ export default function CreateRedemption() {
                                 onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                                 inputProps={{ min: '1', max: user?.points || 0 }}
                                 helperText={`Redemption Value: $${calculateValue()}`}
-                                sx={{ mb: 2 }}
+                                variant="outlined"
+                                size="medium"
+                                InputLabelProps={{
+                                    shrink: true,
+                                }}
+                                sx={{
+                                    mb: 3,
+                                    '& .MuiInputLabel-root': {
+                                        backgroundColor: 'white',
+                                        px: 0.5,
+                                    }
+                                }}
                             />
 
                             <TextField
                                 fullWidth
                                 multiline
-                                rows={3}
+                                rows={4}
                                 label="Remark (Optional)"
                                 value={formData.remark}
                                 onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
-                                sx={{ mb: 3 }}
+                                placeholder="Add any additional notes here..."
+                                variant="outlined"
+                                size="medium"
+                                InputLabelProps={{
+                                    shrink: true,
+                                }}
+                                sx={{
+                                    mb: 3,
+                                    '& .MuiInputLabel-root': {
+                                        backgroundColor: 'white',
+                                        px: 0.5,
+                                    }
+                                }}
                             />
 
                             <Button
@@ -175,6 +198,10 @@ export default function CreateRedemption() {
                                 size="large"
                                 fullWidth
                                 disabled={loading || !user?.verified}
+                                sx={{
+                                    py: 1.5,
+                                    fontWeight: 600,
+                                }}
                             >
                                 {loading ? <CircularProgress size={24} /> : 'Create Redemption Request'}
                             </Button>

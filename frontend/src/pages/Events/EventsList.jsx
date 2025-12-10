@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { eventsAPI } from '../../api/events';
-import { format } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { enUS } from 'date-fns/locale';
 
 export default function EventsList() {
@@ -87,6 +87,21 @@ export default function EventsList() {
 
   const isPast = (event) => {
     return new Date(event.endTime) <= new Date();
+  };
+
+  // Safe date formatter that handles invalid dates
+  const formatDate = (dateString, formatStr = 'yyyy-MM-dd HH:mm') => {
+    if (!dateString) return 'N/A';
+    try {
+      const date = typeof dateString === 'string' ? parseISO(dateString) : new Date(dateString);
+      if (isValid(date)) {
+        return format(date, formatStr, { locale: enUS });
+      }
+      return 'Invalid Date';
+    } catch (error) {
+      console.error('Date formatting error:', error, dateString);
+      return 'Invalid Date';
+    }
   };
 
   return (
@@ -242,8 +257,7 @@ export default function EventsList() {
                     </Typography>
 
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                      📅 {format(new Date(event.startTime), 'yyyy-MM-dd HH:mm', { locale: enUS })} -
-                      {format(new Date(event.endTime), 'HH:mm', { locale: enUS })}
+                      📅 {formatDate(event.startTime, 'yyyy-MM-dd HH:mm')} - {formatDate(event.endTime, 'HH:mm')}
                     </Typography>
 
                     {event.capacity && (

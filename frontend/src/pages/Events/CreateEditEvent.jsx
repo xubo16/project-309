@@ -159,10 +159,10 @@ export default function CreateEditEvent() {
         {isEdit ? 'Edit Event' : 'Create Event'}
       </Typography>
 
-      <Card>
-        <CardContent>
+      <Card sx={{ maxWidth: 1000, mx: 'auto' }}>
+        <CardContent sx={{ p: 4 }}>
           <Box component="form" onSubmit={handleSubmit}>
-            <Grid container spacing={2}>
+            <Grid container spacing={3}>
               <Grid item xs={12}>
                 <TextField
                   fullWidth
@@ -170,6 +170,18 @@ export default function CreateEditEvent() {
                   label="Event Name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Enter event name"
                 />
               </Grid>
 
@@ -182,6 +194,18 @@ export default function CreateEditEvent() {
                   label="Event Description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Describe the event"
                 />
               </Grid>
 
@@ -192,6 +216,18 @@ export default function CreateEditEvent() {
                   label="Location"
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Enter event location"
                 />
               </Grid>
 
@@ -199,10 +235,22 @@ export default function CreateEditEvent() {
                 <TextField
                   fullWidth
                   type="number"
-                  label="Capacity (Optional, leave empty for unlimited)"
+                  label="Capacity"
                   value={formData.capacity}
                   onChange={(e) => setFormData({ ...formData, capacity: e.target.value })}
-                  helperText="Leave empty for unlimited"
+                  helperText="Leave empty for unlimited capacity"
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder="Optional"
                 />
               </Grid>
 
@@ -215,6 +263,14 @@ export default function CreateEditEvent() {
                   value={formData.startTime}
                   onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                   InputLabelProps={{ shrink: true }}
+                  variant="outlined"
+                  size="medium"
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
                 />
               </Grid>
 
@@ -227,6 +283,14 @@ export default function CreateEditEvent() {
                   value={formData.endTime}
                   onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                   InputLabelProps={{ shrink: true }}
+                  variant="outlined"
+                  size="medium"
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
                 />
               </Grid>
 
@@ -235,37 +299,65 @@ export default function CreateEditEvent() {
                   fullWidth
                   required={!isEdit}
                   type="number"
-                  label={isEdit ? 'Points Pool (Optional, leave empty to keep unchanged)' : 'Points Pool'}
+                  label="Points Pool"
                   value={formData.points}
                   onChange={(e) => setFormData({ ...formData, points: e.target.value })}
                   helperText={isEdit ? 'Leave empty to keep points pool unchanged' : 'Total points that can be awarded for this event'}
+                  variant="outlined"
+                  size="medium"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  sx={{
+                    '& .MuiInputLabel-root': {
+                      backgroundColor: 'white',
+                      px: 0.5,
+                    }
+                  }}
+                  placeholder={isEdit ? 'Leave empty to keep unchanged' : 'Enter points pool'}
                 />
               </Grid>
 
               {isEdit && (
                 <Grid item xs={12} md={6}>
+                  <Box sx={{ 
+                    border: '1px solid #e0e0e0', 
+                    borderRadius: 1, 
+                    p: 2,
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                  }}>
                   <FormControlLabel
                     control={
                       <Switch
                         checked={formData.published}
                         onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
+                          color="primary"
                       />
                     }
                     label="Publish Event"
                   />
-                  <Typography variant="caption" display="block" color="text.secondary">
+                    <Typography variant="caption" display="block" color="text.secondary" sx={{ ml: 4 }}>
                     Once published, all users can see this event
                   </Typography>
+                  </Box>
                 </Grid>
               )}
             </Grid>
 
-            <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
+            <Box sx={{ mt: 4, display: 'flex', gap: 2 }}>
               <Button
                 type="submit"
                 variant="contained"
                 size="large"
                 disabled={loading}
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontWeight: 600,
+                }}
               >
                 {loading ? <CircularProgress size={24} /> : (isEdit ? 'Update Event' : 'Create Event')}
               </Button>
@@ -273,6 +365,11 @@ export default function CreateEditEvent() {
                 variant="outlined"
                 size="large"
                 onClick={() => navigate('/manage-events')}
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontWeight: 600,
+                }}
               >
                 Cancel
               </Button>

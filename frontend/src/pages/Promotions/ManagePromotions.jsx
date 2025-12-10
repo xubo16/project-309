@@ -27,7 +27,7 @@ import {
 import { Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { promotionsAPI } from '../../api/promotions';
-import { format } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { useSnackbar } from 'notistack';
 import { useAuth } from '../../context/AuthContext';
 
@@ -70,6 +70,21 @@ export default function ManagePromotions() {
   const handleDeleteClick = (promotion) => {
     setPromotionToDelete(promotion);
     setDeleteDialogOpen(true);
+  };
+
+  // Safe date formatter that handles invalid dates
+  const formatDate = (dateString, formatStr = 'yyyy-MM-dd HH:mm') => {
+    if (!dateString) return 'N/A';
+    try {
+      const date = typeof dateString === 'string' ? parseISO(dateString) : new Date(dateString);
+      if (isValid(date)) {
+        return format(date, formatStr);
+      }
+      return 'Invalid Date';
+    } catch (error) {
+      console.error('Date formatting error:', error, dateString);
+      return 'Invalid Date';
+    }
   };
 
   const handleDeleteConfirm = async () => {
@@ -223,10 +238,10 @@ export default function ManagePromotions() {
                     })()}
                   </TableCell>
                   <TableCell>
-                    {format(new Date(promo.startTime), 'yyyy-MM-dd HH:mm')}
+                    {formatDate(promo.startTime)}
                   </TableCell>
                   <TableCell>
-                    {format(new Date(promo.endTime), 'yyyy-MM-dd HH:mm')}
+                    {formatDate(promo.endTime)}
                   </TableCell>
                   <TableCell>
                     <IconButton

@@ -344,9 +344,9 @@ a::after {
 
 a:hover::after {
   width: 100%;
-}
+  }
 
-a:hover {
+  a:hover {
   color: #764ba2;
 }
 

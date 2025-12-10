@@ -54,11 +54,11 @@ export default function Login() {
         padding: 2,
       }}
     >
-      <Container maxWidth="sm">
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
+    <Container maxWidth="sm">
+      <Box 
+        sx={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
             alignItems: 'center',
             animation: 'fadeIn 0.6s ease-out',
             '@keyframes fadeIn': {
@@ -66,7 +66,7 @@ export default function Login() {
               to: { opacity: 1, transform: 'translateY(0)' },
             },
           }}
-        >
+      >
           <Paper 
             elevation={24} 
             sx={{ 
@@ -99,9 +99,9 @@ export default function Login() {
                   letterSpacing: '-0.02em',
                 }}
               >
-                XUBOOST
-              </Typography>
-              
+            XUBOOST
+          </Typography>
+          
               <Typography 
                 variant="body1" 
                 align="center" 
@@ -115,8 +115,8 @@ export default function Login() {
               </Typography>
               
               <Typography variant="body2" align="center" color="text.secondary">
-                Sign in to access your points account
-              </Typography>
+            Sign in to access your points account
+          </Typography>
             </Box>
 
           {error && (
