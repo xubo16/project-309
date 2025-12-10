@@ -12,6 +12,7 @@ import {
   CircularProgress,
   Alert,
   CardActions,
+  MenuItem,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { eventsAPI } from '../../api/events';
@@ -97,67 +98,93 @@ export default function EventsList() {
       {/* Filters */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+          <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
+            Filter Events
+          </Typography>
+          <Grid container spacing={3}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 fullWidth
                 label="Event Name"
                 value={filters.name}
                 onChange={(e) => handleFilterChange('name', e.target.value)}
                 placeholder="Search event name"
+                variant="outlined"
+                size="medium"
+                InputLabelProps={{
+                  shrink: true,
+                }}
               />
             </Grid>
 
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 fullWidth
                 label="Location"
                 value={filters.location}
                 onChange={(e) => handleFilterChange('location', e.target.value)}
                 placeholder="Search location"
+                variant="outlined"
+                size="medium"
+                InputLabelProps={{
+                  shrink: true,
+                }}
               />
             </Grid>
 
-            <Grid item xs={12} md={2}>
+            <Grid item xs={12} sm={6} md={2}>
               <TextField
                 select
                 fullWidth
                 label="Status"
                 value={filters.started}
                 onChange={(e) => handleFilterChange('started', e.target.value)}
-                SelectProps={{ native: true }}
+                variant="outlined"
+                size="medium"
+                InputLabelProps={{
+                  shrink: true,
+                }}
               >
-                <option value="">All</option>
-                <option value="false">Not Started</option>
-                <option value="true">Started</option>
+                <MenuItem value="">All</MenuItem>
+                <MenuItem value="false">Not Started</MenuItem>
+                <MenuItem value="true">Started</MenuItem>
               </TextField>
             </Grid>
 
-            <Grid item xs={12} md={2}>
+            <Grid item xs={12} sm={6} md={2}>
               <TextField
                 select
                 fullWidth
                 label="Ended"
                 value={filters.ended}
                 onChange={(e) => handleFilterChange('ended', e.target.value)}
-                SelectProps={{ native: true }}
+                variant="outlined"
+                size="medium"
+                InputLabelProps={{
+                  shrink: true,
+                }}
               >
-                <option value="">All</option>
-                <option value="false">Not Ended</option>
-                <option value="true">Ended</option>
+                <MenuItem value="">All</MenuItem>
+                <MenuItem value="false">Not Ended</MenuItem>
+                <MenuItem value="true">Ended</MenuItem>
               </TextField>
             </Grid>
           </Grid>
 
-          <Box sx={{ mt: 2 }}>
+          <Box sx={{ mt: 3 }}>
             <Button
               variant="outlined"
+              color="primary"
               onClick={() => {
                 setFilters({ name: '', location: '', started: '', ended: '' });
                 setPage(0);
               }}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+              }}
             >
-              Clear Filters
+              Clear All Filters
             </Button>
           </Box>
         </CardContent>
