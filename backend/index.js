@@ -557,6 +557,7 @@ app.patch('/users/me', requireAuth, conditionalUpload, async (req, res) => {
             updateData.birthday = birthday;
         }
 
+        // Handle avatar upload
         if (req.file) {
             console.log('[PATCH /users/me] File uploaded:', req.file.filename);
             updateData.avatarUrl = '/uploads/avatars/' + req.file.filename;
@@ -566,6 +567,15 @@ app.patch('/users/me', requireAuth, conditionalUpload, async (req, res) => {
         if (Object.keys(updateData).length === 0) {
             console.log('[PATCH /users/me] No valid fields to update');
             return res.status(400).json({ error: 'No valid fields to update' });
+        }
+
+        // If only name is being updated and it's the same as current name, and no file was uploaded, return error
+        if (Object.keys(updateData).length === 1 &&
+            updateData.name &&
+            updateData.name === user.name &&
+            !req.file) {
+            console.log('[PATCH /users/me] No actual changes detected');
+            return res.status(400).json({ error: 'No changes detected' });
         }
         console.log('[PATCH /users/me] updateData:', updateData);
 

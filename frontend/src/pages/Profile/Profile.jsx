@@ -103,31 +103,40 @@ export default function Profile() {
 
     try {
       const formDataToSend = new FormData();
+      let hasChanges = false;
       
-      // Add text fields
-      if (formData.name !== user.name) {
+      // Add text fields (always include them, backend will handle unchanged fields)
+      if (formData.name && formData.name !== user.name) {
         formDataToSend.append('name', formData.name);
+        hasChanges = true;
       }
-      if (formData.email !== user.email) {
+      if (formData.email && formData.email !== user.email) {
         formDataToSend.append('email', formData.email);
+        hasChanges = true;
       }
-      if (formData.birthday !== user.birthday) {
+      if (formData.birthday && formData.birthday !== user.birthday) {
         formDataToSend.append('birthday', formData.birthday);
+        hasChanges = true;
       }
 
       // Add avatar file
       if (avatarFile) {
         formDataToSend.append('avatar', avatarFile);
+        // When only uploading avatar, also send current name to satisfy backend validation
+        if (!hasChanges) {
+          formDataToSend.append('name', user.name);
+        }
+        hasChanges = true;
       }
 
       // If no changes, return directly
-      if (formDataToSend.entries().next().done && !avatarFile) {
-        enqueueSnackbar('No changes', { variant: 'info' });
+      if (!hasChanges) {
+        enqueueSnackbar('No changes to update', { variant: 'info' });
         return;
       }
 
       await usersAPI.updateMe(formDataToSend);
-      enqueueSnackbar('Profile updated successfully!', { variant: 'success' });
+      enqueueSnackbar('Profile updated successfully! 🎉', { variant: 'success' });
       await fetchUserInfo(); // Refresh user info
       setAvatarFile(null);
     } catch (error) {
