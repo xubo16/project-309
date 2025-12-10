@@ -26,7 +26,7 @@ export default function EventsList() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
-  
+
   // Filter conditions
   const [filters, setFilters] = useState({
     name: '',
@@ -102,7 +102,7 @@ export default function EventsList() {
             Filter Events
           </Typography>
           <Grid container spacing={3}>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={6} md={3}>
               <TextField
                 fullWidth
                 label="Event Name"
@@ -117,7 +117,7 @@ export default function EventsList() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={6} md={3}>
               <TextField
                 fullWidth
                 label="Location"
@@ -144,6 +144,16 @@ export default function EventsList() {
                 InputLabelProps={{
                   shrink: true,
                 }}
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    if (!selected) {
+                      return <span style={{ color: '#666' }}>All</span>;
+                    }
+                    return selected === 'true' ? 'Started' : 'Not Started';
+                  }
+                }}
+                sx={{ minWidth: 150 }}
               >
                 <MenuItem value="">All</MenuItem>
                 <MenuItem value="false">Not Started</MenuItem>
@@ -163,6 +173,16 @@ export default function EventsList() {
                 InputLabelProps={{
                   shrink: true,
                 }}
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    if (!selected) {
+                      return <span style={{ color: '#666' }}>All</span>;
+                    }
+                    return selected === 'true' ? 'Ended' : 'Not Ended';
+                  }
+                }}
+                sx={{ minWidth: 150 }}
               >
                 <MenuItem value="">All</MenuItem>
                 <MenuItem value="false">Not Ended</MenuItem>
@@ -222,7 +242,7 @@ export default function EventsList() {
                     </Typography>
 
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                      📅 {format(new Date(event.startTime), 'yyyy-MM-dd HH:mm', { locale: enUS })} - 
+                      📅 {format(new Date(event.startTime), 'yyyy-MM-dd HH:mm', { locale: enUS })} -
                       {format(new Date(event.endTime), 'HH:mm', { locale: enUS })}
                     </Typography>
 

@@ -114,7 +114,7 @@ export default function MyTransactions() {
                         Filter Transactions
                     </Typography>
                     <Grid container spacing={3}>
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={6} md={3}>
                             <TextField
                                 select
                                 fullWidth
@@ -126,7 +126,24 @@ export default function MyTransactions() {
                                 InputLabelProps={{
                                     shrink: true,
                                 }}
+                                SelectProps={{
+                                    displayEmpty: true,
+                                    renderValue: (selected) => {
+                                        if (!selected) {
+                                            return <span style={{ color: '#666' }}>All Types</span>;
+                                        }
+                                        const typeMap = {
+                                            purchase: 'Purchase',
+                                            redemption: 'Redemption',
+                                            transfer: 'Transfer',
+                                            adjustment: 'Adjustment',
+                                            event: 'Event Reward'
+                                        };
+                                        return typeMap[selected] || selected;
+                                    }
+                                }}
                                 sx={{
+                                    minWidth: 200,
                                     '& .MuiInputLabel-root': {
                                         backgroundColor: 'white',
                                         px: 0.5,
@@ -142,7 +159,7 @@ export default function MyTransactions() {
                             </TextField>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={6} md={3}>
                             <TextField
                                 select
                                 fullWidth
@@ -154,7 +171,17 @@ export default function MyTransactions() {
                                 InputLabelProps={{
                                     shrink: true,
                                 }}
+                                SelectProps={{
+                                    displayEmpty: true,
+                                    renderValue: (selected) => {
+                                        if (!selected) {
+                                            return <span style={{ color: '#666' }}>No Limit</span>;
+                                        }
+                                        return selected === 'gte' ? 'Greater than or equal' : 'Less than or equal';
+                                    }
+                                }}
                                 sx={{
+                                    minWidth: 200,
                                     '& .MuiInputLabel-root': {
                                         backgroundColor: 'white',
                                         px: 0.5,
@@ -167,7 +194,7 @@ export default function MyTransactions() {
                             </TextField>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={6} md={3}>
                             <TextField
                                 fullWidth
                                 type="number"
@@ -181,6 +208,7 @@ export default function MyTransactions() {
                                     shrink: true,
                                 }}
                                 sx={{
+                                    minWidth: 180,
                                     '& .MuiInputLabel-root': {
                                         backgroundColor: 'white',
                                         px: 0.5,

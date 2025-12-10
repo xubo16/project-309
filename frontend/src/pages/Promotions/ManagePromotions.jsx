@@ -22,6 +22,7 @@ import {
   Chip,
   TextField,
   Grid,
+  MenuItem,
 } from '@mui/material';
 import { Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
@@ -127,28 +128,56 @@ export default function ManagePromotions() {
       {/* Filters */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={6}>
+          <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
+            Filter Promotions
+          </Typography>
+          <Grid container spacing={3}>
+            <Grid item xs={12} sm={6} md={6}>
               <TextField
                 fullWidth
                 label="Promotion Name"
                 value={filters.name}
                 onChange={(e) => setFilters({ ...filters, name: e.target.value })}
                 placeholder="Search promotion name"
+                variant="outlined"
+                size="medium"
+                InputLabelProps={{
+                  shrink: true,
+                }}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 select
                 fullWidth
                 label="Type"
                 value={filters.type}
                 onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-                SelectProps={{ native: true }}
+                variant="outlined"
+                size="medium"
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (selected) => {
+                    if (!selected) {
+                      return <span style={{ color: '#666' }}>All Types</span>;
+                    }
+                    return selected === 'automatic' ? 'Automatic' : 'One-time';
+                  }
+                }}
+                sx={{
+                  minWidth: 200,
+                  '& .MuiInputLabel-root': {
+                    backgroundColor: 'white',
+                    px: 0.5,
+                  }
+                }}
               >
-                <option value="">All</option>
-                <option value="automatic">Automatic</option>
-                <option value="one-time">One-time</option>
+                <MenuItem value="">All Types</MenuItem>
+                <MenuItem value="automatic">Automatic</MenuItem>
+                <MenuItem value="one-time">One-time</MenuItem>
               </TextField>
             </Grid>
           </Grid>
