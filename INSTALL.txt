@@ -109,22 +109,89 @@ Step 4: Start the frontend development server
 4. DATABASE SETUP
 ================================================================================
 
-LOCAL DEVELOPMENT (SQLite):
-The database is automatically created and seeded when you run the backend
-setup commands. The SQLite database file is located at:
-  backend/prisma/dev.db
+LOCAL DEVELOPMENT (PostgreSQL - Recommended):
+For better parity with production, it's recommended to use PostgreSQL locally.
 
-To reset the database and reseed:
+Step 1: Install PostgreSQL
+  On macOS (using Homebrew):
+    $ brew install postgresql@15
+  
+  On Ubuntu/Debian:
+    $ sudo apt-get install postgresql postgresql-contrib
+  
+  On Windows:
+    Download from https://www.postgresql.org/download/windows/
+
+Step 2: Start PostgreSQL Service
+  On macOS:
+    $ brew services start postgresql@15
+  
+  On Ubuntu/Debian:
+    $ sudo systemctl start postgresql
+    $ sudo systemctl enable postgresql
+  
+  On Windows:
+    PostgreSQL service starts automatically after installation
+
+Step 3: Add PostgreSQL to PATH (macOS only, if needed)
+  $ echo 'export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"' >> ~/.zshrc
+  $ source ~/.zshrc
+
+Step 4: Create Database
+  On macOS/Linux:
+    $ createdb xuboost_dev
+  
+  On Windows (using psql):
+    $ psql -U postgres
+    postgres=# CREATE DATABASE xuboost_dev;
+    postgres=# \q
+
+Step 5: Update Backend Environment Variables
+  Edit backend/.env and set:
+    DATABASE_URL="postgresql://your_username@localhost:5432/xuboost_dev"
+  
+  Replace 'your_username' with:
+    - macOS: your system username (e.g., xubo)
+    - Linux: your system username or 'postgres'
+    - Windows: 'postgres'
+  
+  If password is required, use:
+    DATABASE_URL="postgresql://username:password@localhost:5432/xuboost_dev"
+
+Step 6: Initialize Database
   $ cd backend
-  $ npx prisma migrate reset
+  $ npx prisma db push
   $ npx prisma db seed
 
 To view the database using Prisma Studio:
   $ cd backend
   $ npx prisma studio
-
   This will open a web interface at http://localhost:5555
 
+To reset the database and reseed:
+  $ cd backend
+  $ npx prisma db push --force-reset
+  $ npx prisma db seed
+
+ALTERNATIVE: LOCAL DEVELOPMENT (SQLite):
+If you prefer SQLite for local development:
+
+Step 1: Update Backend Environment Variables
+  Edit backend/.env and set:
+    DATABASE_URL="file:./prisma/dev.db"
+
+Step 2: Update Prisma Schema
+  Edit backend/prisma/schema.prisma:
+    Change: provider = "postgresql"
+    To:     provider = "sqlite"
+
+Step 3: Initialize Database
+  $ cd backend
+  $ npx prisma db push
+  $ npx prisma db seed
+
+Note: The SQLite database file will be located at:
+  backend/prisma/dev.db
 
 PRODUCTION DEPLOYMENT (PostgreSQL):
 For production deployment on Railway:
@@ -135,8 +202,7 @@ For production deployment on Railway:
      - Seed the database with test data (prisma db seed)
   4. All test accounts and data are automatically available
 
-Note: The production database uses PostgreSQL, while local development uses SQLite.
-      Both are fully compatible with Prisma ORM.
+Note: Both PostgreSQL and SQLite are fully compatible with Prisma ORM.
 
 ================================================================================
 5. RUNNING THE APPLICATION
@@ -233,9 +299,18 @@ Backend (.env):
     - Secret key for JWT token generation
     - IMPORTANT: Change this in production!
   
-  DATABASE_URL="file:./prisma/dev.db" (local)
-    - SQLite database file path for local development
-    - For production: Railway automatically sets PostgreSQL DATABASE_URL
+  DATABASE_URL (local development):
+    PostgreSQL (recommended):
+      DATABASE_URL="postgresql://your_username@localhost:5432/xuboost_dev"
+      - Replace 'your_username' with your system username
+      - Add password if required: postgresql://username:password@localhost:5432/xuboost_dev
+    
+    SQLite (alternative):
+      DATABASE_URL="file:./prisma/dev.db"
+      - Also requires changing provider in prisma/schema.prisma to "sqlite"
+    
+    Production:
+      - Railway automatically sets PostgreSQL DATABASE_URL
   
   RESEND_API_KEY=re_YGoqdvqY_As7znHDatLxFrt3EZmkb3XdS (optional)
     - API key for Resend email service
@@ -298,7 +373,7 @@ Backend:
   - Node.js 20.18.1
   - Express.js 4.21.2
   - Prisma ORM 6.4.1
-  - PostgreSQL (production) / SQLite (local)
+  - PostgreSQL (production & local recommended) / SQLite (local alternative)
   - JWT authentication
   - Bcrypt for password hashing
   - Multer for file uploads
@@ -308,8 +383,8 @@ Backend:
 ADDITIONAL NOTES
 ================================================================================
 
-- Local development uses SQLite for simplicity
-- Production deployment uses PostgreSQL for reliability
+- Local development can use PostgreSQL (recommended) or SQLite
+- Production deployment uses PostgreSQL for reliability and scalability
 - All passwords are hashed using bcrypt
 - Password format requirements: 8-20 characters, must include uppercase,
   lowercase, digit, and special character (see Section 6 for details)
