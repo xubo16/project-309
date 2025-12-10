@@ -59,24 +59,51 @@ export default function RegularDashboard() {
 
     return (
         <Box>
-            <Typography variant="h4" gutterBottom>
-                Welcome back, {user?.name}!
+            <Typography
+                variant="h3"
+                gutterBottom
+                sx={{
+                    fontWeight: 700,
+                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text',
+                    mb: 4,
+                }}
+            >
+                Welcome back, {user?.name}! 👋
             </Typography>
 
             <Grid container spacing={3}>
                 {/* Points card */}
                 <Grid item xs={12} md={4}>
-                    <Card>
-                        <CardContent>
+                    <Card
+                        sx={{
+                            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                            color: 'white',
+                            position: 'relative',
+                            overflow: 'hidden',
+                            '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                background: 'radial-gradient(circle at top right, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                            },
+                        }}
+                    >
+                        <CardContent sx={{ position: 'relative', zIndex: 1 }}>
                             <Box display="flex" alignItems="center" mb={2}>
-                                <BalanceIcon color="primary" sx={{ mr: 1 }} />
-                                <Typography variant="h6">Current Points</Typography>
+                                <BalanceIcon sx={{ mr: 1, fontSize: 32 }} />
+                                <Typography variant="h6" fontWeight={600}>Current Points</Typography>
                             </Box>
-                            <Typography variant="h3" color="primary">
+                            <Typography variant="h2" fontWeight={700} sx={{ mb: 1 }}>
                                 {user?.points || 0}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                Points
+                            <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                                Total Points Balance
                             </Typography>
                         </CardContent>
                     </Card>
@@ -84,17 +111,33 @@ export default function RegularDashboard() {
 
                 {/* Earned this month */}
                 <Grid item xs={12} md={4}>
-                    <Card>
-                        <CardContent>
+                    <Card
+                        sx={{
+                            background: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)',
+                            color: 'white',
+                            position: 'relative',
+                            overflow: 'hidden',
+                            '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                background: 'radial-gradient(circle at top right, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                            },
+                        }}
+                    >
+                        <CardContent sx={{ position: 'relative', zIndex: 1 }}>
                             <Box display="flex" alignItems="center" mb={2}>
-                                <TrendingUpIcon color="success" sx={{ mr: 1 }} />
-                                <Typography variant="h6">Earned This Month</Typography>
+                                <TrendingUpIcon sx={{ mr: 1, fontSize: 32 }} />
+                                <Typography variant="h6" fontWeight={600}>Earned This Month</Typography>
                             </Box>
-                            <Typography variant="h3" color="success.main">
+                            <Typography variant="h2" fontWeight={700} sx={{ mb: 1 }}>
                                 +320
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                Points
+                            <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                                Points Earned
                             </Typography>
                         </CardContent>
                     </Card>
@@ -102,17 +145,33 @@ export default function RegularDashboard() {
 
                 {/* Spent this month */}
                 <Grid item xs={12} md={4}>
-                    <Card>
-                        <CardContent>
+                    <Card
+                        sx={{
+                            background: 'linear-gradient(135deg, #ee0979 0%, #ff6a00 100%)',
+                            color: 'white',
+                            position: 'relative',
+                            overflow: 'hidden',
+                            '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                background: 'radial-gradient(circle at top right, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                            },
+                        }}
+                    >
+                        <CardContent sx={{ position: 'relative', zIndex: 1 }}>
                             <Box display="flex" alignItems="center" mb={2}>
-                                <TrendingDownIcon color="error" sx={{ mr: 1 }} />
-                                <Typography variant="h6">Spent This Month</Typography>
+                                <TrendingDownIcon sx={{ mr: 1, fontSize: 32 }} />
+                                <Typography variant="h6" fontWeight={600}>Spent This Month</Typography>
                             </Box>
-                            <Typography variant="h3" color="error.main">
-                                -100
+                            <Typography variant="h2" fontWeight={700} sx={{ mb: 1 }}>
+                                100
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                Points
+                            <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                                Points Redeemed
                             </Typography>
                         </CardContent>
                     </Card>
