@@ -206,7 +206,7 @@ export default function MainLayout() {
         <div>
             <Toolbar>
                 <Typography variant="h6" noWrap component="div">
-                    CSSU Loyalty Program
+                    XUBOOST
                 </Typography>
             </Toolbar>
             <Divider />

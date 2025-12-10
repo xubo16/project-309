@@ -1,7 +1,7 @@
 {
-  "name": "cssu-rewards",
+  "name": "xuboost",
   "version": "0.0.1",
-  "description": "CSSU Reward System",
+  "description": "XUBOOST Reward System",
   "main": "index.js",
   "prisma": {
     "seed": "node prisma/seed.js"

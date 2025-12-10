@@ -58,7 +58,7 @@ app.use('/uploads', express.static('uploads'));
 
 // Health check endpoint
 app.get('/', (req, res) => {
-    res.json({ message: 'CSSU Loyalty Program API', status: 'ok' });
+    res.json({ message: 'XUBOOST API', status: 'ok' });
 });
 
 // Create uploads directory if it doesn't exist
@@ -927,7 +927,7 @@ app.post('/auth/resets', async (req, res) => {
                 await resend.emails.send({
                     from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
                     to: user.email,
-                    subject: 'CSSU Loyalty Program - Password Reset',
+                    subject: 'XUBOOST - Password Reset',
                     html: `
                         <h2>Password Reset Request</h2>
                         <p>Hello ${user.name || user.utorid},</p>
@@ -938,7 +938,7 @@ app.post('/auth/resets', async (req, res) => {
                         <p>This link will expire in 1 hour.</p>
                         <p>If you did not request a password reset, please ignore this email.</p>
                         <hr>
-                        <p style="color: #666; font-size: 12px;">CSSU Loyalty Program</p>
+                        <p style="color: #666; font-size: 12px;">XUBOOST</p>
                     `
                 });
                 emailSent = true;

@@ -55,7 +55,7 @@ export default function ForgotPassword() {
     <Container component="main" maxWidth="xs">
       <Paper elevation={6} sx={{ mt: 8, p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <Typography component="h1" variant="h5" sx={{ mb: 2 }}>
-          CSSU Loyalty Program
+          XUBOOST
         </Typography>
         <Typography variant="h6" sx={{ mb: 3 }}>
           Forgot Password

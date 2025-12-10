@@ -1,5 +1,5 @@
 /*
- * CSSU Rewards System - Seed Script
+ * XUBOOST Rewards System - Seed Script
  * Create beautiful test data with complete user stories and transaction history
  */
 'use strict';
@@ -246,7 +246,7 @@ async function main() {
         prisma.promotion.create({
             data: {
                 name: '🎉 New Student Welcome Bonus',
-                description: 'Get 50 points immediately on your first purchase of $10 or more! Welcome to the CSSU family',
+                description: 'Get 50 points immediately on your first purchase of $10 or more! Welcome to the XUBOOST family',
                 type: 'onetime',
                 startTime: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
                 endTime: new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000),
@@ -268,7 +268,7 @@ async function main() {
         prisma.promotion.create({
             data: {
                 name: '🌟 Weekend Special',
-                description: 'Spend $20 or more on weekends and get 100 points! Come to CSSU on weekends for great deals',
+                description: 'Spend $20 or more on weekends and get 100 points! Come to XUBOOST on weekends for great deals',
                 type: 'automatic',
                 startTime: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
                 endTime: new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000),
@@ -341,8 +341,8 @@ async function main() {
     const events = await Promise.all([
         prisma.event.create({
             data: {
-                name: '🎉 CSSU Fall Welcome Event',
-                description: 'Welcome all new students to join the Computer Science Student Union! Free pizza, drinks, and exciting games on site. Come meet new friends and learn about CSSU activities and resources!',
+                name: '🎉 XUBOOST Fall Welcome Event',
+                description: 'Welcome all new students to join XUBOOST! Free pizza, drinks, and exciting games on site. Come meet new friends and learn about XUBOOST activities and resources!',
                 location: 'Bahen Centre BA 1234',
                 startTime: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000),
                 endTime: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000),
