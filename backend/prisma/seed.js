@@ -9,8 +9,8 @@ const bcrypt = require('bcrypt');
 
 const prisma = new PrismaClient();
 
-// Common password: Password123!
-const COMMON_PASSWORD = 'Password123!';
+// Common password: Password111.
+const COMMON_PASSWORD = 'Password111.';
 
 async function main() {
     console.log('🌱 Starting to seed data...\n');
@@ -681,7 +681,7 @@ async function main() {
     // ===== 6. Output test account information =====
     console.log('═══════════════════════════════════════════════════');
     console.log('🎉 Data seeding complete!\n');
-    console.log('📝 Test account information (all passwords: Password123!):\n');
+    console.log('📝 Test account information (all passwords: Password111.):\n');
     console.log('👑 Superuser:');
     console.log('   - admin001 (Dr. Sarah Chen) - 2500 points');
     console.log('\n👔 Managers:');

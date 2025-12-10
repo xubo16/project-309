@@ -116,7 +116,7 @@ export default function Login() {
             {/* Test account info */}
             <Box sx={{ mt: 3, p: 2, bgcolor: 'info.light', borderRadius: 1 }}>
               <Typography variant="body2" color="info.dark">
-                <strong>Test Accounts (Password: Password123!)</strong>
+                <strong>Test Accounts (Password: Password111.)</strong>
               </Typography>
               <Typography variant="caption" component="div" color="info.dark">
                 • admin001 (Superuser)<br/>

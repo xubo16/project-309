@@ -54,10 +54,9 @@ Step 2: Install dependencies
 Step 3: Create environment file
   Create a file named `.env` in the backend directory with:
   
-  PORT=3001
-  JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+  JWT_SECRET=cssu-loyalty-production-secret-key-2025（or you can use yourself）
   DATABASE_URL="file:./prisma/dev.db"
-  RESEND_API_KEY=your-resend-api-key-optional
+  RESEND_API_KEY=re_YGoqdvqY_As7znHDatLxFrt3EZmkb3XdS(or you can use yourself)
   RESEND_FROM_EMAIL=onboarding@resend.dev
 
   Note: RESEND_API_KEY is optional. If not provided, password reset 
@@ -126,6 +125,7 @@ To view the database using Prisma Studio:
 
   This will open a web interface at http://localhost:5555
 
+
 PRODUCTION DEPLOYMENT (PostgreSQL):
 For production deployment on Railway:
   1. Railway automatically provides a PostgreSQL database
@@ -159,7 +159,7 @@ Access the application:
 6. TESTING ACCOUNTS
 ================================================================================
 
-All test accounts use the password: Password123!
+All test accounts use the password: Password111.
 
 Superuser:
   - Username: admin001
@@ -198,7 +198,7 @@ Unverified Users (for testing verification features):
   - Username: iris009 (Iris Patel) - 320 points (unverified)
   - Username: jack010 (Jack Wilson) - 0 points (unverified)
 
-Note: All accounts use the password: Password123!
+Note: All accounts use the password: Password111.
       The database is pre-populated with transactions, events, and promotions
       to demonstrate all features immediately.
 
