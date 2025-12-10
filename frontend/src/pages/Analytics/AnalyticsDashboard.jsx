@@ -279,7 +279,7 @@ export default function AnalyticsDashboard() {
                 Transaction Type Distribution
               </Typography>
               {analytics.transactions.total > 0 ? (
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
                     <Pie
                       data={Object.entries(analytics.transactions.byType)
@@ -289,19 +289,19 @@ export default function AnalyticsDashboard() {
                             type === 'purchase'
                               ? 'Purchase'
                               : type === 'redemption'
-                              ? 'Redemption'
-                              : type === 'transfer'
-                              ? 'Transfer'
-                              : type === 'adjustment'
-                              ? 'Adjustment'
-                              : 'Event',
+                                ? 'Redemption'
+                                : type === 'transfer'
+                                  ? 'Transfer'
+                                  : type === 'adjustment'
+                                    ? 'Adjustment'
+                                    : 'Event',
                           value: count,
                         }))}
                       cx="50%"
-                      cy="50%"
+                      cy="40%"
                       labelLine={false}
-                      label={({ name, percent }) => `${name}\n${(percent * 100).toFixed(0)}%`}
-                      outerRadius={70}
+                      label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                      outerRadius={65}
                       fill="#8884d8"
                       dataKey="value"
                     >
@@ -312,11 +312,16 @@ export default function AnalyticsDashboard() {
                           return <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />;
                         })}
                     </Pie>
+                    <Legend
+                      verticalAlign="bottom"
+                      height={36}
+                      wrapperStyle={{ fontSize: '12px' }}
+                    />
                     <Tooltip />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <Box sx={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Box sx={{ height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Typography color="text.secondary">No transaction data</Typography>
                 </Box>
               )}
@@ -332,7 +337,7 @@ export default function AnalyticsDashboard() {
                 User Role Distribution
               </Typography>
               {analytics.users.total > 0 ? (
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
                     <Pie
                       data={Object.entries(analytics.users.byRole)
@@ -342,17 +347,17 @@ export default function AnalyticsDashboard() {
                             role === 'regular'
                               ? 'Regular User'
                               : role === 'cashier'
-                              ? 'Cashier'
-                              : role === 'manager'
-                              ? 'Manager'
-                              : 'Superuser',
+                                ? 'Cashier'
+                                : role === 'manager'
+                                  ? 'Manager'
+                                  : 'Superuser',
                           value: count,
                         }))}
                       cx="50%"
-                      cy="50%"
+                      cy="40%"
                       labelLine={false}
-                      label={({ name, percent }) => `${name}\n${(percent * 100).toFixed(0)}%`}
-                      outerRadius={70}
+                      label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                      outerRadius={65}
                       fill="#8884d8"
                       dataKey="value"
                     >
@@ -363,11 +368,16 @@ export default function AnalyticsDashboard() {
                           return <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />;
                         })}
                     </Pie>
+                    <Legend
+                      verticalAlign="bottom"
+                      height={36}
+                      wrapperStyle={{ fontSize: '12px' }}
+                    />
                     <Tooltip />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <Box sx={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Box sx={{ height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Typography color="text.secondary">No user data</Typography>
                 </Box>
               )}
@@ -382,7 +392,7 @@ export default function AnalyticsDashboard() {
               <Typography variant="h6" gutterBottom sx={{ mb: 2 }}>
                 Points Flow Analysis
               </Typography>
-              <ResponsiveContainer width="100%" height={220}>
+              <ResponsiveContainer width="100%" height={280}>
                 <BarChart
                   data={[
                     {
@@ -394,12 +404,20 @@ export default function AnalyticsDashboard() {
                       value: analytics.transactions.totalPointsSpent,
                     },
                   ]}
-                  margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
+                  margin={{ top: 20, right: 20, left: 20, bottom: 40 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip 
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 13 }}
+                    interval={0}
+                    angle={0}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12 }}
+                    width={60}
+                  />
+                  <Tooltip
                     formatter={(value) => value.toLocaleString()}
                     contentStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', borderRadius: '4px' }}
                   />
@@ -418,7 +436,7 @@ export default function AnalyticsDashboard() {
                 Promotion Type Distribution
               </Typography>
               {analytics.promotions.total > 0 ? (
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={280}>
                   <BarChart
                     data={[
                       {
@@ -430,19 +448,26 @@ export default function AnalyticsDashboard() {
                         value: analytics.promotions.byType.oneTime,
                       },
                     ]}
-                    margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
+                    margin={{ top: 20, right: 20, left: 20, bottom: 40 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
-                    <Tooltip 
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 13 }}
+                      interval={0}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 12 }}
+                      width={60}
+                    />
+                    <Tooltip
                       contentStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', borderRadius: '4px' }}
                     />
                     <Bar dataKey="value" fill="#2e7d32" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <Box sx={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Box sx={{ height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Typography color="text.secondary">No promotion data</Typography>
                 </Box>
               )}
@@ -458,7 +483,7 @@ export default function AnalyticsDashboard() {
                 Event Status Distribution
               </Typography>
               {analytics.events.total > 0 ? (
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={300}>
                   <BarChart
                     data={[
                       {
@@ -478,19 +503,29 @@ export default function AnalyticsDashboard() {
                         value: analytics.events.ended,
                       },
                     ]}
-                    margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
+                    margin={{ top: 20, right: 20, left: 20, bottom: 60 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
-                    <Tooltip 
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 12 }}
+                      interval={0}
+                      angle={-15}
+                      textAnchor="end"
+                      height={60}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 12 }}
+                      width={60}
+                    />
+                    <Tooltip
                       contentStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', borderRadius: '4px' }}
                     />
                     <Bar dataKey="value" fill="#ed6c02" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <Box sx={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Box sx={{ height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Typography color="text.secondary">No event data</Typography>
                 </Box>
               )}
@@ -530,24 +565,24 @@ export default function AnalyticsDashboard() {
                                 type === 'purchase'
                                   ? 'Purchase'
                                   : type === 'redemption'
-                                  ? 'Redemption'
-                                  : type === 'transfer'
-                                  ? 'Transfer'
-                                  : type === 'adjustment'
-                                  ? 'Adjustment'
-                                  : 'Event'
+                                    ? 'Redemption'
+                                    : type === 'transfer'
+                                      ? 'Transfer'
+                                      : type === 'adjustment'
+                                        ? 'Adjustment'
+                                        : 'Event'
                               }
                               size="small"
                               color={
                                 type === 'purchase'
                                   ? 'primary'
                                   : type === 'redemption'
-                                  ? 'secondary'
-                                  : type === 'transfer'
-                                  ? 'info'
-                                  : type === 'adjustment'
-                                  ? 'warning'
-                                  : 'success'
+                                    ? 'secondary'
+                                    : type === 'transfer'
+                                      ? 'info'
+                                      : type === 'adjustment'
+                                        ? 'warning'
+                                        : 'success'
                               }
                             />
                           </TableCell>
